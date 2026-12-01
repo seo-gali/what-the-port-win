@@ -1,0 +1,9 @@
+# Preserve exact approved external-resource bytes and browser SRI text bytes.
+assets/fonts/** -text
+docs/assets/fonts/** -text
+docs/images/** -text
+docs/assets/images/** -text
+assets/resource-integrity.json text eol=lf
+docs/assets/resource-integrity.json text eol=lf
+docs/assets/*.js text eol=lf
+docs/assets/*.css text eol=lf

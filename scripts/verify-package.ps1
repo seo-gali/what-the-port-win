@@ -11,6 +11,12 @@ if (-not $ReportPath) { $ReportPath = Join-Path $projectRoot 'artifacts\package-
 $PackagePath = [IO.Path]::GetFullPath($PackagePath)
 $archiveHash = (Get-FileHash -LiteralPath $PackagePath -Algorithm SHA256).Hash.ToLowerInvariant()
 if ($ExpectedHash -and $archiveHash -ne $ExpectedHash.ToLowerInvariant()) { throw 'Package SHA-256 mismatch.' }
+$manifest=Get-Content -LiteralPath (Join-Path $projectRoot 'assets/resource-integrity.json') -Encoding UTF8 -Raw|ConvertFrom-Json
+$pinned=@{}
+foreach($item in $manifest.files){
+    if($item.path.StartsWith('assets/fonts/')){$pinned[$item.path.Substring(7)]=$item}
+    elseif($item.path.StartsWith('docs/images/')){$pinned[$item.path]=$item}
+}
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $inspectionRoot = [IO.Path]::GetFullPath((Join-Path $projectRoot ('artifacts\package-inspection-' + [Guid]::NewGuid().ToString('N'))))
 $artifactPrefix = [IO.Path]::GetFullPath((Join-Path $projectRoot 'artifacts')) + [IO.Path]::DirectorySeparatorChar
@@ -35,6 +41,10 @@ try {
         $algorithm = [Security.Cryptography.SHA256]::Create()
         try { $entryHash = [BitConverter]::ToString($algorithm.ComputeHash($stream)).Replace('-','').ToLowerInvariant() }
         finally { $stream.Dispose(); $algorithm.Dispose() }
+        if($name.StartsWith('fonts/') -or $name.StartsWith('docs/images/')){
+            $pin=$pinned[$name]
+            if(-not $pin -or $pin.sha256 -ne $entryHash -or $pin.bytes -ne $entry.Length){throw ('Package resource integrity check failed: '+$name)}
+        }
         $entries += [ordered]@{name=$name; bytes=$entry.Length; sha256=$entryHash}
         if ($runtimeNames -contains $name) {
             $target = Join-Path $inspectionRoot $name
@@ -52,6 +62,7 @@ try {
     foreach ($required in @($runtimeNames + @('WhatThePort.exe.config','README.md','LICENSE','fonts/Geist-Regular.ttf','fonts/Geist-Medium.ttf','fonts/OFL.txt'))) {
         if (-not $entryNames.Contains($required)) { throw ('Missing package file: ' + $required) }
     }
+    foreach($name in $pinned.Keys){if(-not $entryNames.Contains($name)){throw ('Missing pinned package resource: '+$name)}}
     $allSigned = @($runtime | Where-Object { $_.signature -ne 'Valid' -or -not $_.timestamped }).Count -eq 0
     $report = [ordered]@{
         checkedAtUtc=[DateTime]::UtcNow.ToString('o')

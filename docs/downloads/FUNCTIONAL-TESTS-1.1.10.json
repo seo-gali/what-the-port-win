@@ -1,0 +1,228 @@
+{
+  "releaseVersion": "1.1.10",
+  "checkedAtUtc": "2026-12-01T15:28:43.824Z",
+  "sourceBaseCommit": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
+  "sourceTag": "v1.1.10",
+  "sourceIdentity": "The version tag and per-file committed Git blob hashes identify source without a self-referential commit field. Working SHA-256 reflects the exact Windows input bytes.",
+  "changedSourceFiles": [
+    {
+      "path": ".gitattributes",
+      "sha256": "64c6cdb8d0cdf7b8d7409a70b1ebe09d3793d194d183105d24a3d31dd31b3696",
+      "gitBlobSha256": "aaf0d56bca5541628e11bafd9d260de02d982dea4842f102c1ca9b3f578283aa",
+      "gitBlobId": "fa31fef040e4ef605b71e630bc8335d556addf8c"
+    },
+    {
+      "path": "assets/resource-integrity.json",
+      "sha256": "154bca705d52b959948a992bb2bc86d7fbcf77e8ab3ca1190a38d36912c8f630",
+      "gitBlobSha256": "154bca705d52b959948a992bb2bc86d7fbcf77e8ab3ca1190a38d36912c8f630",
+      "gitBlobId": "191ec844cb75f03e7e0bf71ff43044b3343220b1"
+    },
+    {
+      "path": "scripts/build-single-file.ps1",
+      "sha256": "227637e236eefd543d1c322966c3d11f955f4050a64ed8f8ad7f178afea6a671",
+      "gitBlobSha256": "7ff1e1be95d2c17659e6d7fbc585dc9af6e2e6188c95c5e4cdeb43e75b0dd915",
+      "gitBlobId": "6195305dbd543c40a1d7acf0ff851eb880251ae9"
+    },
+    {
+      "path": "scripts/build.ps1",
+      "sha256": "06573defb028fb5f228fab193c140c2cec813a297e2dcf80834a98132f564264",
+      "gitBlobSha256": "2a83397c92fe39f7a705e1c62ae689d8197c4e015c70605c7a530ce095e52944",
+      "gitBlobId": "a014b453e4144b0892ba56498f5ff50ce17461b8"
+    },
+    {
+      "path": "scripts/check-site.mjs",
+      "sha256": "ab59fdeedeef33e62a5479494de1aa7994d913652f246e2c2e84c83c206b1575",
+      "gitBlobSha256": "57ee379794394cca54a786fedf8ffb75af4fd80cffc452912899703309b52eaf",
+      "gitBlobId": "ab8d3d1bf51a1b898e968f5ca5a0a49179e984d8"
+    },
+    {
+      "path": "scripts/install.ps1",
+      "sha256": "22ffc803e954e04a2ba471d3b7196a4b696e29272f5c0808eb190a88ac8e1865",
+      "gitBlobSha256": "22ffc803e954e04a2ba471d3b7196a4b696e29272f5c0808eb190a88ac8e1865",
+      "gitBlobId": "96f317b559e6b96638edae9d3125aa7af9c6268e"
+    },
+    {
+      "path": "scripts/package.ps1",
+      "sha256": "be35c251dd9244ddc2c92451975ab2cbf5a3a33c3bda902935ae67eaecd4cf40",
+      "gitBlobSha256": "bf4da0c98d00004a6f119f67e43aad31e5116a1ef862163bbce0ec14f5b53a92",
+      "gitBlobId": "aa6592b6610432287e71d8b8aaead66b622bfaf0"
+    },
+    {
+      "path": "scripts/prepare-site.ps1",
+      "sha256": "6787e4c5a60e609cb90f7a21319ed9f593b6c1b71b0c617144e51b9f0a76a558",
+      "gitBlobSha256": "d54a30574a3a65ccd604d43e11f00ce74278ee540fb361adbfdee083b469aa25",
+      "gitBlobId": "d820b4cbf82b17c8beb513d13144236f4e85e79d"
+    },
+    {
+      "path": "scripts/prepare-web-resources.mjs",
+      "sha256": "461975f425cbfee874d8acb0b494065796caf86f59d38806f7fcfafbc613a3f0",
+      "gitBlobSha256": "461975f425cbfee874d8acb0b494065796caf86f59d38806f7fcfafbc613a3f0",
+      "gitBlobId": "1bb25c66952fb497ded9c36382289c14a8d51da3"
+    },
+    {
+      "path": "scripts/prepare-web-resources.ps1",
+      "sha256": "87d72a7cf0ffbe8b91530d839f416dfee6a7d79e3845cf18e29b7319f81ea22f",
+      "gitBlobSha256": "87d72a7cf0ffbe8b91530d839f416dfee6a7d79e3845cf18e29b7319f81ea22f",
+      "gitBlobId": "c3555565edc7bfd5aa4c653f735bb36b268a2d76"
+    },
+    {
+      "path": "scripts/serve-site.mjs",
+      "sha256": "bc75e470d9c1836016566e48294e66dddb927fe1dd46b41c097edc718b111e79",
+      "gitBlobSha256": "c3006a5641154523780eed36e6c3fa06c1951c584382c127171bd471012b1115",
+      "gitBlobId": "b98c39c37906d0a5bdc26f40af887292fe844977"
+    },
+    {
+      "path": "scripts/test-package.ps1",
+      "sha256": "79672a441088b74fb1b8a2870162337d77449769cdbc6af0e1b517f91cdaa603",
+      "gitBlobSha256": "00fea66ce9ff8bc46e7a75846e1df9ee4a2307ed869b49d3bbcd96fcaa6ba02a",
+      "gitBlobId": "ff7bc22d0fdf304b352e0b8e62b1fbb2728d23f2"
+    },
+    {
+      "path": "scripts/test-resources.mjs",
+      "sha256": "ea66da68c9b0ad147f3e5d8e48beba1057362f002380c394818591ecda6e8d50",
+      "gitBlobSha256": "ea66da68c9b0ad147f3e5d8e48beba1057362f002380c394818591ecda6e8d50",
+      "gitBlobId": "7d50112a8c7ee9622d607bc4b980830eb5bcdbe7"
+    },
+    {
+      "path": "scripts/verify-package.ps1",
+      "sha256": "e9f5f024faf810794cd319866188e73ee1515851e8acf249e719b06fcd15379a",
+      "gitBlobSha256": "55a8fe47b5ac493e0e7cd3c8ec636950516859dea94f078973ed3f954f7c3f21",
+      "gitBlobId": "55559e660df1a1e7194f54f866667cf55b981b67"
+    },
+    {
+      "path": "scripts/verify-resources.mjs",
+      "sha256": "ba28c8a88a6339e50c011d4acbed2c06a68252902f7d0b861a793e7863b9e0de",
+      "gitBlobSha256": "ba28c8a88a6339e50c011d4acbed2c06a68252902f7d0b861a793e7863b9e0de",
+      "gitBlobId": "484148e7df7628298be67e20771a5a9000b6545b"
+    },
+    {
+      "path": "scripts/verify-resources.ps1",
+      "sha256": "735d072ff68f63c91d40a27d920a3efa510148f6ff65dac52e489e93ce48e63f",
+      "gitBlobSha256": "735d072ff68f63c91d40a27d920a3efa510148f6ff65dac52e489e93ce48e63f",
+      "gitBlobId": "4e8b9dcf088a57ec27dd22caddd9d1dd110020cf"
+    },
+    {
+      "path": "src/App/LicenseViewer.cs",
+      "sha256": "366319b4220a86476939e5d84146397b6b584d914c67a50807b012d33896bcdb",
+      "gitBlobSha256": "366319b4220a86476939e5d84146397b6b584d914c67a50807b012d33896bcdb",
+      "gitBlobId": "f26f9af47ccce480de49d16141fa765bbd91b95d"
+    },
+    {
+      "path": "src/App/Panel.cs",
+      "sha256": "83d239bd5111901b3a2e2aef45c597945a3b2eb386653e03bf16c392a3e9e59e",
+      "gitBlobSha256": "30550fe0fc328541f1f88c92bd9eebca3dba11cf4f6228f9cfbe4603ecd15d9d",
+      "gitBlobId": "b714d6d8511c6487930bae9e9576f08ea9a1723d"
+    },
+    {
+      "path": "src/Core/AppVersion.cs",
+      "sha256": "e0d0c45cccfc35c8c642f398633f0103021bf153c2d06b3944f51acb50dd900c",
+      "gitBlobSha256": "38e4cc3c7ff1f8998b1c3507206ac1c173aa19e598c679acf4bd65a03e0d4f8b",
+      "gitBlobId": "b7c10fd22429a5c2baadc14220e094feef286d2f"
+    },
+    {
+      "path": "src/Core/ResourceIntegrity.cs",
+      "sha256": "86ee4cbb244d746b473daa58b5ca387e4481925e2cb04bf1046da81a66c05600",
+      "gitBlobSha256": "86ee4cbb244d746b473daa58b5ca387e4481925e2cb04bf1046da81a66c05600",
+      "gitBlobId": "180f13883123264707e75063d986949f5d4d5761"
+    },
+    {
+      "path": "tests/CoreTests.cs",
+      "sha256": "534f9b67ad4993132503af15cffb8ac9cc86fb024963ac73bd24693f5b9386ec",
+      "gitBlobSha256": "dfe7c2b56fb65e8aa423fca53d2ca6fd1933907d6db52c7a0a469e74301b8814",
+      "gitBlobId": "46d4bfda79fd5ce951bfdf6e148e4fbf4326069c"
+    }
+  ],
+  "runs": [
+    {
+      "command": "scripts/test.ps1",
+      "exitCode": 0,
+      "executedAtUtc": "2026-11-21T13:19:31.724Z",
+      "logSha256": "c69a57401f94e5e5b63a14c93d74cc3745c60db97d59e39c70302ae3831c4ca5",
+      "core": 173,
+      "ui": 217,
+      "security": 24
+    },
+    {
+      "command": "scripts/test-single-file.ps1",
+      "exitCode": 0,
+      "executedAtUtc": "2026-11-21T13:20:08.436Z",
+      "logSha256": "e6569d37a77fb70dea02c8e3bb60bce70d19c047d945c5dfe937884e1c1b641b",
+      "core": 173,
+      "ui": 217,
+      "security": 24
+    },
+    {
+      "command": "scripts/test-package.ps1",
+      "exitCode": 0,
+      "executedAtUtc": "2026-11-21T13:19:24.095Z",
+      "logSha256": "77212eab37004c7a0b9f2f2675a89f01f11e0443f46a2d9cd1c8d072f6ddaca1",
+      "packageChecks": 31
+    }
+  ],
+  "finalZipRuntimeVerification": {
+    "scope": "Extracted final ZIP binaries compared byte for byte with dist; tests ran against those identical dist bytes. A copied test runner in the artifact directory encountered environment .txt access restrictions.",
+    "corePassed": 173,
+    "uiPassed": 217,
+    "securityPassed": 24,
+    "cliPassed": true,
+    "startupPassed": true,
+    "binaries": [
+      {
+        "name": "WhatThePort.exe",
+        "version": "1.1.10",
+        "sha256": "cb0e351c1ea6666f33bfae9a060b2321aa0bd3402f511eac92ea3b12f729bd61",
+        "signature": "NotSigned",
+        "publisher": null,
+        "timestamped": false
+      },
+      {
+        "name": "WhatThePort.Core.dll",
+        "version": "1.1.10",
+        "sha256": "6f4798d97cfaebe77461def9c1fb3a1bd747fe21b615b6fe65206d0f4d3c1161",
+        "signature": "NotSigned",
+        "publisher": null,
+        "timestamped": false
+      },
+      {
+        "name": "wtp.exe",
+        "version": "1.1.10",
+        "sha256": "446beb5cee6c3b4a340251047b54970f9030756c438d3c91b600337832ec94f3",
+        "signature": "NotSigned",
+        "publisher": null,
+        "timestamped": false
+      }
+    ]
+  },
+  "publicDownloads": [
+    {
+      "name": "WhatThePort.exe",
+      "sha256": "2b7fa3bb0b71058cb14f1e8ea98b87c1f0ff8687c4bc9852e439ec5f193cbf58",
+      "bytes": 762368
+    },
+    {
+      "name": "WhatThePort-Windows-x64.zip",
+      "sha256": "874b340eaf261d8ad4a954eeda21b6e7ee6103f1b8a5b891d8beddffd8bb6839",
+      "bytes": 1362439
+    }
+  ],
+  "antivirusStatus": "DetectionsReported",
+  "antivirusScanDate": "2026-11-21",
+  "limits": [
+    "Unsigned trial build.",
+    "No actual user startup registration or relogin test.",
+    "VirusTotal detections unresolved; IObit manual scan is not a safe verdict."
+  ],
+  "webVerification": {
+    "checkedAtUtc": "2026-12-01T15:31:35.896Z",
+    "exitCode": 0,
+    "passed": 319,
+    "logSha256": "22b6ed12855c2cc617b5d4604db81633656d828e246fbce5bef2c009ed40a084"
+  },
+  "secretScan": {
+    "checkedAtUtc": "2026-12-01T15:28:46.360Z",
+    "commits": 47,
+    "historyTextBlobs": 493,
+    "findings": 0,
+    "limits": "Pattern-based scan of reachable Git text blobs and nonignored working files; binaries and text over 2 MiB excluded. Live environment values, ignored secret files, remote provider validity and key rotation not accessed."
+  }
+}

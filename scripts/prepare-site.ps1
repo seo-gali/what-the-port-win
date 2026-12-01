@@ -1,6 +1,7 @@
 param([switch]$AllowUnsigned)
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
+& (Join-Path $PSScriptRoot 'verify-resources.ps1') -RootDirectory $projectRoot
 $siteRoot = Join-Path $projectRoot 'docs'
 $package = Join-Path $projectRoot 'artifacts\WhatThePort-Windows-x64.zip'
 if (-not (Test-Path -LiteralPath $package)) { throw 'Run scripts/package.ps1 before preparing the download site.' }
@@ -46,3 +47,5 @@ if ($AllowUnsigned) { Write-Warning 'Unsigned test distribution: Chrome reputati
 Write-Output "Prepared static site: $siteRoot"
 Write-Output "Optional ZIP: $size; SHA-256 $hash"
 Write-Output "Standalone EXE: $exeSize; SHA-256 $exeHash"
+
+& (Join-Path $PSScriptRoot 'prepare-web-resources.ps1')

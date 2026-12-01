@@ -19,9 +19,25 @@ public static class CoreTests {
         if(args.Length>0&&args[0]=="--client-fixture")return ClientFixture(Int32.Parse(args[1]));
         if(args.Length>0&&args[0]=="--store-writer")return StoreWriter(args);
         temp=Path.Combine(Path.GetTempPath(),"wtp-tests-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(temp);
-        try{Units();ConnectionTests();StartupTests();StorageRegressions();SecurityLogTests();ConcurrentLinks();Integration();ChildConnectionIntegration();ForceIntegration();}catch(Exception e){failed++;Console.WriteLine("FAIL unexpected: "+e);}
+        try{ResourceTests();Units();ConnectionTests();StartupTests();StorageRegressions();SecurityLogTests();ConcurrentLinks();Integration();ChildConnectionIntegration();ForceIntegration();}catch(Exception e){failed++;Console.WriteLine("FAIL unexpected: "+e);}
         finally{if(Directory.Exists(temp))Directory.Delete(temp,true);}
         Console.WriteLine("\n"+passed+" passed, "+failed+" failed");return failed==0?0:1;
+    }
+    static void ResourceTests(){
+        string root=Directory.GetCurrentDirectory();
+        string folder=Path.Combine(temp,"verified-fonts");Directory.CreateDirectory(folder);
+        foreach(var file in Directory.GetFiles(Path.Combine(root,"assets","fonts")))File.Copy(file,Path.Combine(folder,Path.GetFileName(file)));
+        ResourceIntegrity.VerifyFontDirectory(folder);Check("approved fonts pass the embedded hash manifest",true);
+        string font=Path.Combine(folder,"Geist-Regular.ttf");byte[] approved=File.ReadAllBytes(font);
+        using(var stream=new MemoryStream(approved)){ResourceIntegrity.Verify("assets/fonts/Geist-Regular.ttf",stream);Check("verified bytes remain readable from the start",stream.Position==0);}
+        var changed=(byte[])approved.Clone();changed[changed.Length-1]^=1;
+        using(var stream=new MemoryStream(changed))ThrowsIo("same-size modified font rejected before parsing",()=>ResourceIntegrity.Verify("assets/fonts/Geist-Regular.ttf",stream));
+        using(var stream=new MemoryStream(approved.Take(approved.Length-1).ToArray()))ThrowsIo("truncated font rejected",()=>ResourceIntegrity.Verify("assets/fonts/Geist-Regular.ttf",stream));
+        using(var stream=new MemoryStream(approved))ThrowsIo("unrecorded resource rejected",()=>ResourceIntegrity.Verify("assets/fonts/unknown.ttf",stream));
+        File.WriteAllBytes(font,changed);ThrowsIo("loose font tampering rejected",()=>ResourceIntegrity.VerifyFontDirectory(folder));
+        File.Delete(font);ThrowsIo("missing font rejected",()=>ResourceIntegrity.VerifyFontDirectory(folder));
+        File.WriteAllBytes(font,approved);File.WriteAllText(Path.Combine(folder,"unrecorded.ttf"),"fixture");
+        ThrowsIo("extra font rejected",()=>ResourceIntegrity.VerifyFontDirectory(folder));
     }
     static void Check(string name,bool condition){if(condition){passed++;Console.WriteLine("PASS "+name);}else{failed++;Console.WriteLine("FAIL "+name);}}
     [System.Runtime.InteropServices.DllImport("advapi32.dll",EntryPoint="RegQueryInfoKeyW")]

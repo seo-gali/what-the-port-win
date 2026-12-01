@@ -1,2 +1,2 @@
-a6ebf725e10c3204b3477b214a0aa883e0577dcf0d8ecaae4e4c4d4bbf56ffaa  WhatThePort-v1.1.9-Windows-x64.zip
-1c817b9e9bc115faa76e9284201e19236237061435525d6170b27fd27a04847a  WhatThePort-v1.1.9.exe
+874b340eaf261d8ad4a954eeda21b6e7ee6103f1b8a5b891d8beddffd8bb6839  WhatThePort-v1.1.10-Windows-x64.zip
+2b7fa3bb0b71058cb14f1e8ea98b87c1f0ff8687c4bc9852e439ec5f193cbf58  WhatThePort-v1.1.10.exe

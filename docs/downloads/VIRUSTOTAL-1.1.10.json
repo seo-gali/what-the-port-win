@@ -1,0 +1,139 @@
+{
+  "releaseVersion": "1.1.10",
+  "observedAtUtc": "2026-11-21T13:28:12.826Z",
+  "recordedAtUtc": "2026-12-01T15:27:27.338Z",
+  "source": "Observed VirusTotal public report UI; no API-key or private data included.",
+  "status": "DetectionsReported",
+  "files": [
+    {
+      "name": "WhatThePort.exe",
+      "sha256": "2b7fa3bb0b71058cb14f1e8ea98b87c1f0ff8687c4bc9852e439ec5f193cbf58",
+      "bytes": 762368,
+      "virusTotal": {
+        "detections": 3,
+        "engines": 71,
+        "reportURL": "https://www.virustotal.com/gui/file/2b7fa3bb0b71058cb14f1e8ea98b87c1f0ff8687c4bc9852e439ec5f193cbf58/detection",
+        "observedAtUtc": "2026-11-21T13:28:12.826Z",
+        "detectedVendors": [
+          {
+            "vendor": "CrowdStrike Falcon",
+            "result": "Win/malicious_confidence_60% (D)"
+          },
+          {
+            "vendor": "SecureAge",
+            "result": "Malicious"
+          },
+          {
+            "vendor": "Trapmine",
+            "result": "Suspicious.low.ml.score"
+          }
+        ]
+      }
+    },
+    {
+      "name": "WhatThePort-Windows-x64.zip",
+      "sha256": "874b340eaf261d8ad4a954eeda21b6e7ee6103f1b8a5b891d8beddffd8bb6839",
+      "bytes": 1362439,
+      "virusTotal": {
+        "detections": 4,
+        "engines": 66,
+        "reportURL": "https://www.virustotal.com/gui/file/874b340eaf261d8ad4a954eeda21b6e7ee6103f1b8a5b891d8beddffd8bb6839/detection",
+        "observedAtUtc": "2026-11-21T13:28:12.826Z",
+        "detectedVendors": [
+          {
+            "vendor": "Bkav Pro",
+            "result": "W32.Malware.940078D3"
+          },
+          {
+            "vendor": "DeepInstinct",
+            "result": "MALICIOUS"
+          },
+          {
+            "vendor": "Google",
+            "result": "Detected"
+          },
+          {
+            "vendor": "Varist",
+            "result": "W64/MSIL_Tiny.AF.gen!Eldorado"
+          }
+        ]
+      }
+    },
+    {
+      "name": "zip/WhatThePort.exe",
+      "sha256": "cb0e351c1ea6666f33bfae9a060b2321aa0bd3402f511eac92ea3b12f729bd61",
+      "bytes": 147968,
+      "virusTotal": {
+        "detections": 1,
+        "engines": 71,
+        "reportURL": "https://www.virustotal.com/gui/file/cb0e351c1ea6666f33bfae9a060b2321aa0bd3402f511eac92ea3b12f729bd61/detection",
+        "observedAtUtc": "2026-11-21T13:28:12.826Z",
+        "detectedVendors": [
+          {
+            "vendor": "SecureAge",
+            "result": "Malicious"
+          }
+        ]
+      }
+    },
+    {
+      "name": "zip/WhatThePort.Core.dll",
+      "sha256": "6f4798d97cfaebe77461def9c1fb3a1bd747fe21b615b6fe65206d0f4d3c1161",
+      "bytes": 68608,
+      "virusTotal": {
+        "detections": 3,
+        "engines": 71,
+        "reportURL": "https://www.virustotal.com/gui/file/6f4798d97cfaebe77461def9c1fb3a1bd747fe21b615b6fe65206d0f4d3c1161/detection",
+        "observedAtUtc": "2026-11-21T13:28:12.826Z",
+        "detectedVendors": [
+          {
+            "vendor": "Bkav Pro",
+            "result": "W32.Malware.940078D3"
+          },
+          {
+            "vendor": "Cynet",
+            "result": "Malicious (score: 100)"
+          },
+          {
+            "vendor": "DeepInstinct",
+            "result": "MALICIOUS"
+          }
+        ]
+      }
+    },
+    {
+      "name": "zip/wtp.exe",
+      "sha256": "446beb5cee6c3b4a340251047b54970f9030756c438d3c91b600337832ec94f3",
+      "bytes": 8192,
+      "virusTotal": {
+        "detections": 5,
+        "engines": 71,
+        "reportURL": "https://www.virustotal.com/gui/file/446beb5cee6c3b4a340251047b54970f9030756c438d3c91b600337832ec94f3/detection",
+        "observedAtUtc": "2026-11-21T13:28:12.826Z",
+        "detectedVendors": [
+          {
+            "vendor": "Bkav Pro",
+            "result": "W32.Malware.24F7D724"
+          },
+          {
+            "vendor": "Google",
+            "result": "Detected"
+          },
+          {
+            "vendor": "SecureAge",
+            "result": "Malicious"
+          },
+          {
+            "vendor": "Trapmine",
+            "result": "Suspicious.low.ml.score"
+          },
+          {
+            "vendor": "Varist",
+            "result": "W64/MSIL_Tiny.AF.gen!Eldorado"
+          }
+        ]
+      }
+    }
+  ],
+  "limitations": "IObit detected no threats in this manual file scan. VirusTotal detections remain unresolved; neither a safe verdict nor confirmed false positives. These are dated 2026-11-21 results for unchanged SHA-256 values, not a new scan on the publication date. Some sandbox analyses were still running when the reports were observed."
+}

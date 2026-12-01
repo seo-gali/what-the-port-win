@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MIT 라이선스 — What the Port for Windows</title>
@@ -10,9 +10,9 @@
   <link rel="canonical" href="https://seo-gali.github.io/what-the-port-win/license.html">
   <meta name="theme-color" content="#10141c">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/site.css?v=20261118-security">
-  <script src="assets/site.js?v=20261118-security" defer></script>
-</head>
+  <link rel="stylesheet" href="assets/site.css?v=20261118-security" integrity="sha256-l4ZFEt/89FoXHdD3aY6Ca63Ml+/SbIHDptrC7PV761M=" crossorigin="anonymous">
+  <script src="assets/site.js?v=20261118-security" defer integrity="sha256-VhFdO4Nvhe7FyHT4gMilTRDGrTiq/qLMtSvLRjMsYGE=" crossorigin="anonymous"></script>
+<script src="assets/resource-loader.js" data-manifest="assets/resource-integrity.json" defer integrity="sha256-JN8hhptSFJ5JNAfZoBq9LkuZOJO7v1PI4smZVwJQz8g=" crossorigin="anonymous" data-manifest-integrity="sha256-FUvKcF1SuVmUipkrsryG1/vPd+irPKEZCjjTaRLI9jA="></script></head>
 <body>
   <a class="skip-link" href="#main">본문으로 건너뛰기</a>
   <header class="site-header">
@@ -52,7 +52,7 @@ SOFTWARE.</pre>
     </section>
     <h2>글꼴 라이선스</h2>
     <p>앱과 웹사이트에 포함된 Geist 글꼴의 라이선스는 별도 파일에서 확인할 수 있습니다.</p>
-    <a class="text-link" href="assets/fonts/OFL.txt" download>글꼴 라이선스 원문 다운로드 ↓</a>
+    <a class="text-link" data-resource-href="assets/fonts/OFL.txt" download="OFL.txt">글꼴 라이선스 원문 다운로드 ↓</a>
   </main>
   <footer class="site-footer wrap"><a class="brand" href="index.html"><img src="assets/favicon.svg" width="24" height="24" alt=""><span>What the Port<span class="brand-platform">for Windows</span></span></a><nav aria-label="하단 메뉴"><a href="index.html">홈</a><a href="guide.html">사용 가이드</a><a href="license.html" aria-current="page">MIT 라이선스</a><a href="https://github.com/tomjohndesign/what-the-port" rel="noreferrer">원본 프로젝트 ↗</a></nav><p>비공식 Windows 이식 · 원본 © 2026 Tomjohn Design LLC · MIT</p></footer>
   <p id="site-status" class="sr-only" role="status" aria-live="polite"></p>

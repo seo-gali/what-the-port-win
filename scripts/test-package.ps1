@@ -109,6 +109,20 @@ try {
         } finally { $archive.Dispose() }
         Reject ('invalid package entry ' + $entryName) { & $verify -PackagePath $invalidZip }
     }
+    foreach($resourceName in @('fonts/Geist-Regular.ttf','docs/images/list.png')){
+        $changedZip=Join-Path $testRoot 'artifacts/changed-resource.zip'
+        Copy-Item -LiteralPath $zipPath -Destination $changedZip -Force
+        $archive=[IO.Compression.ZipFile]::Open($changedZip,[IO.Compression.ZipArchiveMode]::Update)
+        try{
+            $entry=@($archive.Entries|Where-Object {$_.FullName.Replace('\','/') -eq $resourceName})[0]
+            $reader=$entry.Open();$memory=New-Object IO.MemoryStream
+            try{$reader.CopyTo($memory);$bytes=$memory.ToArray()}finally{$reader.Dispose();$memory.Dispose()}
+            $bytes[$bytes.Length-1]=$bytes[$bytes.Length-1] -bxor 1
+            $entry.Delete();$entry=$archive.CreateEntry($resourceName);$writer=$entry.Open()
+            try{$writer.Write($bytes,0,$bytes.Length)}finally{$writer.Dispose()}
+        }finally{$archive.Dispose()}
+        Reject ('changed package resource '+$resourceName) {& $verify -PackagePath $changedZip}
+    }
     $beforeMismatchExe = Hash $publicExecutable
     $beforeMismatchZip = Hash $publicZip
     $beforeMismatchPage = Hash (Join-Path $testRoot 'docs\index.html')

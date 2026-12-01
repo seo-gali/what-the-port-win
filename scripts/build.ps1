@@ -1,13 +1,14 @@
 param([switch]$Tests)
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
+& (Join-Path $PSScriptRoot 'verify-resources.ps1') -RootDirectory $projectRoot
 $framework = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
 $compiler = Join-Path $framework 'csc.exe'
 if (-not (Test-Path -LiteralPath $compiler)) { throw 'Windows x64 with .NET Framework 4.8 is required.' }
 $outputRoot = Join-Path $projectRoot 'dist'
 New-Item -ItemType Directory -Force -Path $outputRoot | Out-Null
 $coreFiles = @(Get-ChildItem -LiteralPath (Join-Path $projectRoot 'src\Core') -Filter '*.cs' | ForEach-Object FullName)
-& $compiler /nologo /target:library /platform:x64 /optimize+ /warnaserror+ "/out:$outputRoot\WhatThePort.Core.dll" /r:System.Runtime.Serialization.dll $coreFiles
+& $compiler /nologo /target:library /platform:x64 /optimize+ /warnaserror+ "/out:$outputRoot\WhatThePort.Core.dll" /r:System.Runtime.Serialization.dll "/resource:$projectRoot\assets\resource-integrity.json,WhatThePort.ResourceIntegrity.json" $coreFiles
 if ($LASTEXITCODE -ne 0) { throw 'Core compilation failed.' }
 $uiFiles = @(Get-ChildItem -LiteralPath (Join-Path $projectRoot 'src\App') -Filter '*.cs' | ForEach-Object FullName)
 if ($uiFiles.Count -gt 0) {

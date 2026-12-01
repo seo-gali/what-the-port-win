@@ -11,7 +11,10 @@ namespace WhatThePort.App {
     public static class LicenseViewer {
         static string Read(string name){
             using(var stream=typeof(LicenseViewer).Assembly.GetManifestResourceStream(name))
-            using(var reader=new StreamReader(stream))return reader.ReadToEnd();
+            {
+                if(name=="WhatThePort.OFL.txt")ResourceIntegrity.Verify("assets/fonts/OFL.txt",stream);
+                using(var reader=new StreamReader(stream))return reader.ReadToEnd();
+            }
         }
         public static int Show(){
             var app=new Application();

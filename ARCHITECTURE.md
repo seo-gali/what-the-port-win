@@ -258,6 +258,7 @@ flowchart LR
 | 화면·상호작용 | [디자인](DESIGN.md), [수동 체크리스트](docs/checklist.md) | 현재 화면 계약과 수동 검증 항목. 체크리스트는 통과 기록이 아니다. |
 | 빌드·배포·검색 노출 | [게시 안내](docs/publishing.md), [변경 기록](CHANGELOG.md) | 현재 절차. Release 게시와 사이트 푸시는 구분한다. |
 | 다운로드의 파일별 상태 | [보안 점검 이력](docs/download-security.md), [EXE 정보](docs/downloads/EXE-INFO.json), [현재 검사 상태](docs/downloads/ANTIVIRUS-INFO.json), [체크섬](docs/downloads/SHA256SUMS.txt) | 파일·버전·검사 시점을 확인한다. 과거 결과를 새 해시에 적용하지 않는다. |
+| 외부 리소스 출처·해시·사용 전 검사 | [리소스 무결성](docs/resource-integrity.md) | 현재 검증 경로·갱신 방법·신뢰 경계. |
 | 보안 발견과 수정 상태 | [보안 검수](docs/security-audit.md) | 과거 1.1.7 재현과 1.1.8 수정을 구분한다. 과거 줄 번호는 당시 코드 기준이다. |
 | 접근성·Google 검수 | [접근성 기록](docs/accessibility-audit.md), [Google 다운로드 기록](docs/google-download-audit.md) | 날짜가 있는 과거 증거. 현재 버전의 인증·검사 결과가 아니다. |
 | 성능 | [성능 기준](docs/performance.md), [측정 이력](docs/resource-usage.md) | 방법과 과거 수치를 구분. 새 성능 보장은 재측정이 필요하다. |

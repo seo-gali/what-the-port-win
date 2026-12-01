@@ -2,7 +2,9 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {spawn,execFileSync} from 'node:child_process';
+import {loadIntegrity} from './verify-resources.mjs';
 const project = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+loadIntegrity(project).verify();
 // Reproduce GitHub project Pages, including nested 404 URLs.
 const base='http://127.0.0.1:4173/what-the-port-win';
 const secretReport=JSON.parse(execFileSync(process.execPath,[path.join(project,'scripts/check-secrets.mjs')],{cwd:project,windowsHide:true,encoding:'utf8',maxBuffer:1024*1024}));
@@ -19,7 +21,7 @@ let sequence=0;const pending=new Map();
 socket.addEventListener('message',event=>{const value=JSON.parse(event.data);if(!value.id)return;const item=pending.get(value.id);if(!item)return;pending.delete(value.id);value.error?item.reject(new Error(value.error.message)):item.resolve(value.result);});
 function call(method,params={}){return new Promise((resolve,reject)=>{const id=++sequence;pending.set(id,{resolve,reject});socket.send(JSON.stringify({id,method,params}));});}
 async function evaluate(expression){const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw new Error(JSON.stringify(r.exceptionDetails));return r.result.value;}
-async function navigate(route,width,height){await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<=430});await call('Emulation.setTouchEmulationEnabled',{enabled:width<=430});await call('Page.navigate',{url:base+route});for(let i=0;i<30;i++){await new Promise(r=>setTimeout(r,100));if(await evaluate('document.readyState === "complete" && !!document.querySelector("main")'))break;}await evaluate('document.fonts.ready');await evaluate('Promise.all([...document.images].filter(i=>i.hasAttribute("src")).map(i=>{i.loading="eager";return i.decode().catch(()=>{});})).then(()=>true)');}
+async function navigate(route,width,height){await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<=430});await call('Emulation.setTouchEmulationEnabled',{enabled:width<=430});await call('Page.navigate',{url:base+route});for(let i=0;i<30;i++){await new Promise(r=>setTimeout(r,100));if(await evaluate('document.readyState === "complete" && !!document.querySelector("main")'))break;}await evaluate('window.resourcesReady ?? true');await evaluate('document.fonts.ready');await evaluate('Promise.all([...document.images].filter(i=>i.hasAttribute("src")).map(i=>{i.loading="eager";return i.decode().catch(()=>{});})).then(()=>true)');}
 async function key(key,code,vk){await call('Input.dispatchKeyEvent',{type:'keyDown',key,code,windowsVirtualKeyCode:vk,text:key==='Enter'?'\r':undefined});await call('Input.dispatchKeyEvent',{type:'keyUp',key,code,windowsVirtualKeyCode:vk});}
 async function captureViewport(name){const screenshot=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});await fs.mkdir(path.join(project,'artifacts/site-screenshots'),{recursive:true});await fs.writeFile(path.join(project,'artifacts/site-screenshots',name+'.png'),Buffer.from(screenshot.data,'base64'));}
 async function downloadedFile(selector,filename){
@@ -60,7 +62,8 @@ for(const file of (await fs.readdir(path.join(project,'docs'),{recursive:true}))
 const missingResponse=await fetch(base+'/missing/deep/page',{redirect:'manual'}),missingHtml=await missingResponse.text();
 check('nested 404 keeps status, noindex and working recovery links',missingResponse.status===404&&missingHtml.includes('content="noindex"')&&missingHtml.includes('/what-the-port-win/index.html#download')&&!/http-equiv=["']refresh/i.test(missingHtml));
 await navigate('/',390,1000);
-const hero=await evaluate('(()=>{const i=document.querySelector(".server-art");return {src:i.currentSrc,width:i.naturalWidth,height:i.naturalHeight,loading:i.loading,priority:i.fetchPriority};})()');
+check('approved browser resources pass integrity checks',await evaluate('window.resourcesReady'));
+const hero=await evaluate('(()=>{const i=document.querySelector(".server-art");return {src:new URL(i.dataset.resourceSrc,document.baseURI).href,width:i.naturalWidth,height:i.naturalHeight,loading:i.loading,priority:i.fetchPriority};})()');
 const heroResponse=await fetch(hero.src);const heroBytes=(await heroResponse.arrayBuffer()).byteLength;
 check('hero image stays within 1 MiB with an image MIME',heroResponse.ok&&heroResponse.headers.get('content-type')?.startsWith('image/')&&heroBytes<=1024*1024);
 check('hero keeps its dimensions and loads with first-screen priority',hero.width===1448&&hero.height===1086&&hero.loading!=='lazy'&&hero.priority==='high');
@@ -144,10 +147,16 @@ check('screenshot Escape restores focus to its link',await evaluate('!document.q
 await navigate('/license.html',390,844);
 const legal=await fs.readFile(path.join(project,'LICENSE'),'utf8');
 check('styled license preserves the complete original text',(await evaluate('document.querySelector(".license-copy").textContent')).replace(/\r\n/g,'\n').trim()===legal.replace(/\r\n/g,'\n').trim());
+await navigate('/license.html',390,844);
+check('font license link uses only verified bytes',await evaluate('document.querySelector(\'a[download="OFL.txt"]\').href.startsWith("blob:")'));
+check('Chrome saves the pinned font license unchanged',(await downloadedFile('a[download="OFL.txt"]','OFL.txt')).equals(loadIntegrity(project).read('docs/assets/fonts/OFL.txt')));
 for(const route of ['/','/guide.html','/license.html','/404.html']){
  const response=await fetch(base+route);const html=await response.text();
  const policy=html.match(/<meta\b[^>]*http-equiv="Content-Security-Policy"[^>]*content="([^"]+)"/i)?.[1];
- check(route+" includes a portable CSP without unsafe script execution",!!policy&&policy.includes("script-src 'self'")&&policy.includes("connect-src 'none'")&&policy.includes("form-action 'none'")&&!/unsafe-inline|unsafe-eval|frame-ancestors/.test(policy));
+ check(route+" includes a portable CSP without unsafe script execution",!!policy&&policy.includes("script-src 'self'")&&policy.includes("connect-src 'self'")&&policy.includes("form-action 'none'")&&!/unsafe-inline|unsafe-eval|frame-ancestors/.test(policy));
+ for(const tag of html.match(/<(?:script|link)\b[^>]*>/g)||[]){
+  if((tag.startsWith('<script')&&/\bsrc=/.test(tag))||/rel="stylesheet"/.test(tag))check(route+' has pinned SRI for '+tag.match(/(?:src|href)="([^"]+)"/)[1],/\bintegrity="sha256-[A-Za-z0-9+/]{43}="/.test(tag));
+ }
  check(route+" includes no-referrer metadata",/<meta\b[^>]*name="referrer"[^>]*content="no-referrer"/i.test(html));
  check(route+' restrictive preview headers',response.headers.get('content-security-policy')?.includes("object-src 'none'")&&response.headers.get('x-content-type-options')==='nosniff');
  const references=[...html.matchAll(/(?:href|src)="([^"]+)"/g)].map(m=>m[1]);
@@ -172,9 +181,40 @@ async function visitPolicyProbe(route){await call('Page.navigate',{url:probeOrig
 try{
  await visitPolicyProbe('/control');check('CSP control permits the harmless inline probe',await evaluate('window.inlineProbe===true'));
  await visitPolicyProbe('/protected');check('shipped meta CSP blocks inline script without preview headers',await evaluate('window.inlineProbe!==true'));
- const rejected=await evaluate("fetch('/blocked-fetch').then(()=>false,()=>true)");check('shipped meta CSP prevents network requests',rejected&&forbiddenRequests===0);
+ const rejected=await evaluate("fetch('http://localhost:"+policyFixture.address().port+"/blocked-fetch').then(()=>false,()=>true)");check('shipped meta CSP prevents cross-origin network requests',rejected&&forbiddenRequests===0);
  await evaluate('document.forms[0].requestSubmit()');await new Promise(r=>setTimeout(r,100));check('shipped meta CSP blocks form submission',forbiddenRequests===0&&await evaluate('location.pathname==="/protected"'));
 }finally{await call('Page.navigate',{url:'about:blank'});await new Promise(resolve=>{policyFixture.close(resolve);policyFixture.closeAllConnections();});}
+// Serve corrupted copies only; never change the approved files or parse a corrupted font.
+let altered='';
+const resourceFixture=createServer(async(req,res)=>{
+ try{
+  const name=decodeURIComponent(new URL(req.url,'http://localhost').pathname).slice(1)||'index.html';
+  const file=path.resolve(project,'docs',name);
+  if(!file.startsWith(path.join(project,'docs')+path.sep)){res.writeHead(403);res.end();return;}
+  let bytes=await fs.readFile(file);
+  if(name==='index.html'&&altered==='missing-manifest-hash')bytes=Buffer.from(bytes.toString('utf8').replace(/\sdata-manifest-integrity="[^"]+"/,''));
+  if(name==='index.html'&&altered==='unrecorded-image')bytes=Buffer.from(bytes.toString('utf8').replace('data-resource-src="assets/images/hero-servers.webp"','data-resource-src="assets/images/unrecorded.webp"'));
+  if(name===altered)bytes=Buffer.concat([bytes,Buffer.from(name.endsWith('.js')?'\nwindow.unverifiedScriptRan=true;':name.endsWith('.css')?'\n:root{--unverified-css:loaded}':' ')]);
+  res.setHeader('Content-Type',({'.js':'text/javascript','.css':'text/css','.json':'application/json','.ttf':'font/ttf','.webp':'image/webp','.png':'image/png','.html':'text/html; charset=utf-8'})[path.extname(name)]||'text/plain');
+  res.end(bytes);
+ }catch{res.writeHead(404);res.end();}
+});
+await new Promise(resolve=>resourceFixture.listen(0,'127.0.0.1',resolve));
+try{
+ const origin='http://127.0.0.1:'+resourceFixture.address().port;
+ for(const name of ['assets/images/hero-servers.webp','assets/fonts/Geist-Regular.ttf','assets/resource-integrity.json','assets/site.js','assets/site.css','missing-manifest-hash','unrecorded-image']){
+  altered=name;
+  await call('Page.navigate',{url:origin+'/?case='+encodeURIComponent(name)});
+  for(let i=0;i<50;i++){await new Promise(r=>setTimeout(r,50));if(await evaluate('location.search==='+JSON.stringify('?case='+encodeURIComponent(name))+' && document.readyState==="complete"'))break;}
+  const ready=await evaluate('window.resourcesReady');
+  if(name==='missing-manifest-hash'||name==='unrecorded-image')check('browser refuses '+name,ready===false&&await evaluate('!document.querySelector(".server-art").hasAttribute("src")&&!!document.querySelector("[role=alert]")'));
+  else if(name.includes('/images/'))check('browser refuses modified image before assigning src',ready===false&&await evaluate('!document.querySelector(".server-art").hasAttribute("src")&&!!document.querySelector("[role=alert]")'));
+  else if(name.endsWith('.ttf'))check('browser refuses modified font before FontFace parsing',ready===false&&await evaluate('![...document.fonts].some(f=>f.family==="WtpGeist"&&f.weight==="400")'));
+  else if(name.endsWith('.json'))check('browser refuses a manifest with changed bytes',ready===false&&await evaluate('![...document.querySelectorAll("[data-resource-src]")].some(i=>i.hasAttribute("src"))'));
+  else if(name.endsWith('.js'))check('SRI refuses modified JavaScript',ready===true&&await evaluate('window.unverifiedScriptRan!==true&&!document.documentElement.classList.contains("js")'));
+  else check('SRI refuses modified CSS',ready===true&&await evaluate('getComputedStyle(document.documentElement).getPropertyValue("--unverified-css").trim()===""&&getComputedStyle(document.body).fontFamily!=="WtpGeist"'));
+ }
+}finally{await call('Page.navigate',{url:'about:blank'});await new Promise(resolve=>{resourceFixture.close(resolve);resourceFixture.closeAllConnections();});}
 check('custom error page returns HTTP 404',(await fetch(base+'/missing/page')).status===404);
 for(const route of ['/.env','/.git/HEAD','/settings.json','/links.json','/admin','/debug']){
  check('private or nonexistent endpoint stays unavailable '+route,(await fetch(base+route,{redirect:'manual'})).status===404);

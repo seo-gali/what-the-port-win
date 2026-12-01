@@ -5,7 +5,7 @@
 - 준비: 정식 배포는 `scripts/prepare-site.ps1`에서 신뢰된 서명·타임스탬프 확인. 미서명 시험 배포만 `-AllowUnsigned` 명시
 - 로컬 미리보기: `node scripts/serve-site.mjs` → `http://127.0.0.1:4173`
 - 다운로드: 기본 `docs/downloads/WhatThePort.exe`, 선택 CLI `docs/downloads/WhatThePort-Windows-x64.zip` — 실제 다운로드를 위해 Git 추적 대상 포함
-- 다운로드 URL은 고정하고 사이트의 저장 이름은 `WhatThePort-v1.1.9.exe`, `WhatThePort-v1.1.9-Windows-x64.zip`처럼 실제 버전을 포함한다. `prepare-site.ps1`이 EXE·ZIP 버전 일치를 확인한 뒤 홈·가이드의 저장 이름과 체크섬 파일명을 함께 갱신한다.
+- 다운로드 URL은 고정하고 사이트의 저장 이름은 `WhatThePort-v1.1.10.exe`, `WhatThePort-v1.1.10-Windows-x64.zip`처럼 실제 버전을 포함한다. `prepare-site.ps1`이 EXE·ZIP 버전 일치를 확인한 뒤 홈·가이드의 저장 이름과 체크섬 파일명을 함께 갱신한다.
 - 내용: 홈, 기능·화면 소개, 이미지 사용 가이드, 라이선스, 404, 고정 헤더·모바일 메뉴, 단일 EXE·선택 ZIP·체크섬
 - 배포: GitHub Pages의 main / docs. 외부 쓰기·퍼블리싱은 [작업 순서와 승인](../CODING_STANDARDS.md#작업-순서와-승인)을 따르며, 이미 승인된 범위는 다시 묻지 않음
 
@@ -26,7 +26,7 @@ GitHub 저장소의 `blob/main/docs/index.html` 링크는 소스 보기 주소�
 
 | 항목 | 기준 |
 |---|---|
-| HTML | 본문·탐색·다운로드 링크를 정적 HTML로 제공한다. JavaScript는 화면 조작을 보조하며 별도 SSR 서버는 필요하지 않다. |
+| HTML | 본문·탐색·다운로드 링크를 정적 HTML로 제공한다. JavaScript는 화면 조작과 리소스 해시 검증을 맡으며 별도 SSR 서버는 필요하지 않다. |
 | 대표 주소 | 홈은 공개 루트 `/what-the-port-win/`, 가이드·라이선스는 각 HTML 주소를 canonical로 사용한다. |
 | 사이트맵 | `scripts/update-sitemap.ps1`이 공개 HTML에서 `docs/sitemap.xml`을 생성한다. 페이지 추가·삭제 후 재생성해 함께 커밋한다. 앱 배포 준비에서도 자동 실행하며 부정확한 `lastmod`는 넣지 않는다. |
 | robots.txt | 도메인 루트 `https://seo-gali.github.io/robots.txt`만 적용된다. 404이면 크롤링 제한이 없다. 프로젝트 하위에는 만들지 않는다. 루트 사이트 운영 시 Googlebot을 허용하고 사이트맵 주소를 등록한다. |
@@ -49,6 +49,7 @@ Release·사이트·백신 검사에는 동일한 바이트를 사용한다. 재
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/update-sitemap.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/prepare-web-resources.ps1
 node scripts/serve-site.mjs
 # 다른 터미널
 node scripts/check-site.mjs
@@ -67,7 +68,7 @@ node scripts/check-site.mjs
 
 첫 화면 서버 이미지의 전송 예산은 1MiB다. 사이트 검사는 이 예산과 이미지 MIME·원본 크기·초기 로딩을 확인한다.
 
-가이드는 실행·조회·설정·정리에 필요한 동작을 짧게 설명하고 세부 옵션은 접힌 영역에 둔다. 이미지 링크는 JavaScript를 사용하면 원본 크기의 확대 창을 열고, 스크립트가 꺼져 있으면 이미지 파일로 이동한다. 라이선스 전문은 `license.html`에 표시하며 `LICENSE.txt` 다운로드도 제공한다. 사이트 검사에 사용한 `artifacts/site-browser-qa-*` 임시 Chrome 프로필은 검사 종료 시 제거한다.
+가이드는 실행·조회·설정·정리에 필요한 동작을 짧게 설명하고 세부 옵션은 접힌 영역에 둔다. 이미지·폰트는 [리소스 무결성](resource-integrity.md) 검증 후 표시한다. 검증된 이미지 링크만 확대 창을 열며, 스크립트가 꺼져 있으면 본문·탐색·기본 글꼴을 제공한다. 라이선스 전문은 `license.html`에 표시하며 `LICENSE.txt` 다운로드도 제공한다. 사이트 검사에 사용한 `artifacts/site-browser-qa-*` 임시 Chrome 프로필은 검사 종료 시 제거한다.
 
 가이드 본문은 문장 끝 마침표 뒤에서 줄을 바꾼다. 파일명·버전·명령의 마침표는 유지한다. 가이드 이미지의 표시 크기는 기존의 70%로 줄이고, 확대 보기에서는 원본 크기를 유지한다.
 

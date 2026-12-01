@@ -78,16 +78,23 @@ namespace WhatThePort.App {
         public bool IsVisible {get{return Window!=null&&Window.IsVisible;}}
         void EnsureWindow(){
             if(Window!=null)return;
+#if SINGLE_FILE
+            foreach(var name in ResourceIntegrity.FontFiles){
+                var resource=Application.GetResourceStream(new Uri("pack://application:,,,/WhatThePort;component/fonts/"+name.ToLowerInvariant(),UriKind.Absolute));
+                if(resource==null)throw new IOException("Missing embedded font resource.");
+                using(var stream=resource.Stream)ResourceIntegrity.Verify("assets/fonts/"+name,stream);
+            }
+            var fonts=new Uri("pack://application:,,,/WhatThePort;component/fonts/",UriKind.Absolute);
+#else
+            ResourceIntegrity.VerifyFontDirectory(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"fonts"));
+            var fonts=new Uri(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"fonts")+Path.DirectorySeparatorChar);
+#endif
             var resources=Application.Current.Resources;
             if(!resources.Contains("ToolTipText"))resources["ToolTipText"]=new ToolTipTextConverter();
             Window=(Window)Application.LoadComponent(new Uri("/WhatThePort;component/Shell.xaml",UriKind.Relative));
             Application.Current.MainWindow=Window;
             body=Find<StackPanel>("Body"); footer=Find<StackPanel>("Footer"); title=Find<TextBlock>("Title"); status=Find<TextBlock>("Status"); message=Find<TextBlock>("Message"); messageBox=Find<Border>("MessageBox"); back=Find<Button>("Back"); pin=Find<Button>("Pin");
-#if SINGLE_FILE
-            var fonts=new Uri("pack://application:,,,/WhatThePort;component/fonts/",UriKind.Absolute);
-#else
-            var fonts=new Uri(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"fonts")+Path.DirectorySeparatorChar);
-#endif
+
             Window.FontFamily=new FontFamily(fonts,"./#Geist"); mono=new FontFamily(fonts,"./#Geist Mono");
             // Automatic tooltips outlive list items replaced by Refresh. Keep their
             // resources at application scope so detached popups never fall back to the OS theme.

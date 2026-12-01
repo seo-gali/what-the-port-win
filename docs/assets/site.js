@@ -96,7 +96,7 @@ document.querySelectorAll('a[download]').forEach(link => link.addEventListener('
   if (status) status.textContent = '다운로드 링크를 열었습니다. 브라우저의 다운로드 목록을 확인하세요.';
 }));
 
-// Keep screenshot links useful without JavaScript; with it, view full-size images in place.
+// Only links to verified image bytes become active.
 const imageLinks = [...document.querySelectorAll('[data-lightbox]')];
 if (imageLinks.length) {
   const dialog = document.createElement('dialog');
@@ -111,7 +111,7 @@ if (imageLinks.length) {
   dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
   for (const link of imageLinks) link.addEventListener('click', event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();opener = link;
+    event.preventDefault();if (!link.hasAttribute('href')) return;opener = link;
     const image = dialog.querySelector('img');
     image.src = link.href;image.alt = link.querySelector('img').alt;
     dialog.showModal();closeButton.focus();

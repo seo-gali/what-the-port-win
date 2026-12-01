@@ -1,6 +1,7 @@
 param([switch]$Rebuild, [switch]$RequireSignature)
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
+& (Join-Path $PSScriptRoot 'verify-resources.ps1') -RootDirectory $projectRoot
 $outputRoot = Join-Path $projectRoot 'dist'
 $artifactRoot = Join-Path $projectRoot 'artifacts'
 New-Item -ItemType Directory -Force -Path $artifactRoot | Out-Null
@@ -12,7 +13,7 @@ function Fingerprint($files) {
     $algorithm = [Security.Cryptography.SHA256]::Create()
     try { return [BitConverter]::ToString($algorithm.ComputeHash([Text.Encoding]::UTF8.GetBytes(($lines -join "\n")))).Replace('-','').ToLowerInvariant() } finally { $algorithm.Dispose() }
 }
-$appInputs = @(Get-ChildItem -LiteralPath (Join-Path $projectRoot 'src') -Recurse -File) + @(Get-ChildItem -LiteralPath (Join-Path $projectRoot 'assets\fonts') -Recurse -File) + @(Get-Item -LiteralPath (Join-Path $PSScriptRoot 'build.ps1'),(Join-Path $PSScriptRoot 'compile-markup.proj'))
+$appInputs = @(Get-Item -LiteralPath (Join-Path $projectRoot 'assets\resource-integrity.json')) + @(Get-ChildItem -LiteralPath (Join-Path $projectRoot 'src') -Recurse -File) + @(Get-ChildItem -LiteralPath (Join-Path $projectRoot 'assets\fonts') -Recurse -File) + @(Get-Item -LiteralPath (Join-Path $PSScriptRoot 'build.ps1'),(Join-Path $PSScriptRoot 'compile-markup.proj'))
 $appFingerprint = Fingerprint $appInputs
 $cache = $null
 try { if (Test-Path -LiteralPath $cachePath) { $cache = [IO.File]::ReadAllText($cachePath) | ConvertFrom-Json } } catch { $cache = $null }

@@ -63,3 +63,5 @@
   .view-tabs button[aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
   .view-tabs button[aria-selected="true"]:focus-visible { outline-color: Highlight; }
 }
+
+html:not(.js) .hero{grid-template-columns:1fr;min-height:0}html:not(.js) .server-visual{display:none}

@@ -1,0 +1,318 @@
+{
+  "schema": 1,
+  "baseline": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
+  "managedDirectories": [
+    "assets/fonts",
+    "docs/assets/fonts",
+    "docs/images",
+    "docs/assets/images"
+  ],
+  "files": [
+    {
+      "path": "assets/fonts/Geist-Medium.ttf",
+      "bytes": 127660,
+      "sha256": "0090e004725f6f64b841715b4167920580f883fcf9b67fc6d744089103fec101",
+      "source": "https://github.com/vercel/geist-font",
+      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
+      "gitBlob": "96cb22f8bb85577f3d56c497ee82913883da0fbd",
+      "origin": "Geist/OFL, upstream revision not independently recovered; pinned accepted repository bytes"
+    },
+    {
+      "path": "assets/fonts/Geist-Regular.ttf",
+      "bytes": 126048,
+      "sha256": "5c8968eafb98a4c4f47033daf29e38e284a6f2a82eb017d171ab040fe7c4b615",
+      "source": "https://github.com/vercel/geist-font",
+      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
+      "gitBlob": "4da1b3a6dba4c809bea130138138754650e5a87e",
+      "origin": "Geist/OFL, upstream revision not independently recovered; pinned accepted repository bytes"
+    },
+    {
+      "path": "assets/fonts/GeistMono-Medium.ttf",
+      "bytes": 149328,
+      "sha256": "90b15711dc3779b2e64e8aff5228154dd019a90bce4947549c4a8a8a43f2ac25",
+      "source": "https://github.com/vercel/geist-font",
+      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
+      "gitBlob": "ff49ece5a3dbc6012320749a398ea6daca096aeb",
+      "origin": "Geist/OFL, upstream revision not independently recovered; pinned accepted repository bytes"
+    },
+    {
+      "path": "assets/fonts/GeistMono-Regular.ttf",
+      "bytes": 148516,
+      "sha256": "42d8ad2e610238e64e8abfcde3037c63f7850a73928742b7ab7229d897bcb155",
+      "source": "https://github.com/vercel/geist-font",
+      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
+      "gitBlob": "50c9d5a667bc397a1495b0bb45a52bef4184661c",
+      "origin": "Geist/OFL, upstream revision not independently recovered; pinned accepted repository bytes"
+    },
+    {
+      "path": "assets/fonts/OFL.txt",
+      "bytes": 4368,
+      "sha256": "930853ee1daa68554d9e35c8a9175affb74f699fad9a5da6ee5ebe76379d9137",
+      "source": "https://github.com/vercel/geist-font",
+      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
+      "gitBlob": "8d003fec6b8a0f9f866ab1038579b6ea20926ac4",
+      "origin": "Geist/OFL, upstream revision not independently recovered; pinned accepted repository bytes"
+    },
+    {
+      "path": "docs/assets/fonts/Geist-Medium.ttf",
+      "bytes": 127660,
+      "sha256": "0090e004725f6f64b841715b4167920580f883fcf9b67fc6d744089103fec101",
+      "source": "https://github.com/vercel/geist-font",
+      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
+      "gitBlob": "96cb22f8bb85577f3d56c497ee82913883da0fbd",
+      "origin": "Geist/OFL, upstream revision not independently recovered; pinned accepted repository bytes"
+    },
+    {
+      "path": "docs/assets/fonts/Geist-Regular.ttf",
+      "bytes": 126048,
+      "sha256": "5c8968eafb98a4c4f47033daf29e38e284a6f2a82eb017d171ab040fe7c4b615",
+      "source": "https://github.com/vercel/geist-font",
+      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
+      "gitBlob": "4da1b3a6dba4c809bea130138138754650e5a87e",
+      "origin": "Geist/OFL, upstream revision not independently recovered; pinned accepted repository bytes"
+    },
+    {
+      "path": "docs/assets/fonts/OFL.txt",
+      "bytes": 4368,
+      "sha256": "930853ee1daa68554d9e35c8a9175affb74f699fad9a5da6ee5ebe76379d9137",
+      "source": "https://github.com/vercel/geist-font",
+      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
+      "gitBlob": "8d003fec6b8a0f9f866ab1038579b6ea20926ac4",
+      "origin": "Geist/OFL, upstream revision not independently recovered; pinned accepted repository bytes"
+    },
+    {
+      "path": "docs/images/cleanup.png",
+      "bytes": 114940,
+      "sha256": "7daf5a490df6a1296539b1d354a408ba319b6b86fba4d9eccde7e10f810b4136",
+      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/images/cleanup.png",
+      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
+      "gitBlob": "4a58792650405198099c269e3e9145c289613fe2",
+      "origin": "Locally generated demo screenshot or its site copy"
+    },
+    {
+      "path": "docs/images/cover.jpg",
+      "bytes": 135176,
+      "sha256": "d1cf5e81e6ad3bd96a3ab7112732d5eab3d4bb74aa307de5098f04453e8747ef",
+      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/images/cover.jpg",
+      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
+      "gitBlob": "019886d8f780a895343fca57fbfca4d8e2111d62",
+      "origin": "Project illustration accepted in this repository"
+    },
+    {
+      "path": "docs/images/detail.png",
+      "bytes": 98557,
+      "sha256": "021a46802e410599c1eb5c74faa0edb525b989ea2c628b416091266af290a63c",
+      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/images/detail.png",
+      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
+      "gitBlob": "db6e465f00eb7e6515694bb9f4bb394e22295869",
+      "origin": "Locally generated demo screenshot or its site copy"
+    },
+    {
+      "path": "docs/images/empty.png",
+      "bytes": 68905,
+      "sha256": "4bcf638d96ae107ce47708ca1c20764ca5d877cc9a2380225919b528f96cfcac",
+      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/images/empty.png",
+      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
+      "gitBlob": "c255e96cc3604efe4f3be0924851c3c4686629cf",
+      "origin": "Locally generated demo screenshot or its site copy"
+    },
+    {
+      "path": "docs/images/links.png",
+      "bytes": 73634,
+      "sha256": "4ddf95ff1b613a87b34faed9779ea6656e1dfe18bb6607a4e2b652de9647e755",
+      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/images/links.png",
+      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
+      "gitBlob": "0eb9a39d9407f3bd9475ec998127e6ae08dfa921",
+      "origin": "Locally generated demo screenshot or its site copy"
+    },
+    {
+      "path": "docs/images/list-large.png",
+      "bytes": 130192,
+      "sha256": "ec4373934c77b9f6cc4336edddb566a2a8a63e8e5e791cb82c70fc76bcd77761",
+      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/images/list-large.png",
+      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
+      "gitBlob": "1d2d174965d768faf6092879daf1881628f11b99",
+      "origin": "Locally generated demo screenshot or its site copy"
+    },
+    {
+      "path": "docs/images/list-small.png",
+      "bytes": 80507,
+      "sha256": "dcdd067d10f7d29cc23f1f896d7636115e6e0d1a512d1951c8933ef092be2522",
+      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/images/list-small.png",
+      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
+      "gitBlob": "78471e695ef6a968f005fac5d4166324350f3552",
+      "origin": "Locally generated demo screenshot or its site copy"
+    },
+    {
+      "path": "docs/images/list.png",
+      "bytes": 113260,
+      "sha256": "83a4c086d2487f478729d43bcacc5df83e9aade2e96b9ff4b858b2835a68559d",
+      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/images/list.png",
+      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
+      "gitBlob": "1262aff24b5d5e10d370fdce0b4dfb4b796a8c97",
+      "origin": "Locally generated demo screenshot or its site copy"
+    },
+    {
+      "path": "docs/images/protection-tooltip.png",
+      "bytes": 9579,
+      "sha256": "6747eb47afb63fb5cf9a6e164141acb5b422df7b0a0bfea760745513cb6da387",
+      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/images/protection-tooltip.png",
+      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
+      "gitBlob": "2e33cdeebf6d703e29c5ca657d8e4793e436530f",
+      "origin": "Locally generated demo screenshot or its site copy"
+    },
+    {
+      "path": "docs/images/settings-en.png",
+      "bytes": 95914,
+      "sha256": "916cc3aa5bd9fbdc9d6a50bf45fd6214420068b4062d2f5b57abfb396cc49f87",
+      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/images/settings-en.png",
+      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
+      "gitBlob": "a91800958da2ddac4148ca3951a2c39e73f0ac12",
+      "origin": "Locally generated demo screenshot or its site copy"
+    },
+    {
+      "path": "docs/images/settings-startup.png",
+      "bytes": 70958,
+      "sha256": "ebace741a286bc868528f77414d3c1697be38c7153a72ff1d41cc269262742c5",
+      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/images/settings-startup.png",
+      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
+      "gitBlob": "4d294119283bcef26b7208e8d04e35330d091e4e",
+      "origin": "Locally generated demo screenshot or its site copy"
+    },
+    {
+      "path": "docs/images/settings.png",
+      "bytes": 77358,
+      "sha256": "28a6e08a6d24dfc4106a6bc02f3bc3bbb13c3726949669e2fbe05179c7e1446d",
+      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/images/settings.png",
+      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
+      "gitBlob": "4a9c1a29c1726323fe5df155ac54e23f6bcf5a50",
+      "origin": "Locally generated demo screenshot or its site copy"
+    },
+    {
+      "path": "docs/images/stop-result.png",
+      "bytes": 14757,
+      "sha256": "86c618738e6c5a4c2c08542765a12e39e1edb32322459bb4897fb3c291ca2244",
+      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/images/stop-result.png",
+      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
+      "gitBlob": "fe49f1229922ea2032cfd49009cb3e19905fbb10",
+      "origin": "Locally generated demo screenshot or its site copy"
+    },
+    {
+      "path": "docs/assets/images/cleanup.png",
+      "bytes": 114940,
+      "sha256": "7daf5a490df6a1296539b1d354a408ba319b6b86fba4d9eccde7e10f810b4136",
+      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/assets/images/cleanup.png",
+      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
+      "gitBlob": "4a58792650405198099c269e3e9145c289613fe2",
+      "origin": "Locally generated demo screenshot or its site copy"
+    },
+    {
+      "path": "docs/assets/images/detail.png",
+      "bytes": 98557,
+      "sha256": "021a46802e410599c1eb5c74faa0edb525b989ea2c628b416091266af290a63c",
+      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/assets/images/detail.png",
+      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
+      "gitBlob": "db6e465f00eb7e6515694bb9f4bb394e22295869",
+      "origin": "Locally generated demo screenshot or its site copy"
+    },
+    {
+      "path": "docs/assets/images/empty.png",
+      "bytes": 68905,
+      "sha256": "4bcf638d96ae107ce47708ca1c20764ca5d877cc9a2380225919b528f96cfcac",
+      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/assets/images/empty.png",
+      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
+      "gitBlob": "c255e96cc3604efe4f3be0924851c3c4686629cf",
+      "origin": "Locally generated demo screenshot or its site copy"
+    },
+    {
+      "path": "docs/assets/images/hero-servers.webp",
+      "bytes": 817916,
+      "sha256": "e6eca693a798eaed86ea23af3673b09cbf6c876729f58d1afa782f0b1908f003",
+      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/assets/images/hero-servers.webp",
+      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
+      "gitBlob": "d553b4fbeca4f61204ef8d56826618bf0bd8ef20",
+      "origin": "Project illustration accepted in this repository"
+    },
+    {
+      "path": "docs/assets/images/links.png",
+      "bytes": 73634,
+      "sha256": "4ddf95ff1b613a87b34faed9779ea6656e1dfe18bb6607a4e2b652de9647e755",
+      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/assets/images/links.png",
+      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
+      "gitBlob": "0eb9a39d9407f3bd9475ec998127e6ae08dfa921",
+      "origin": "Locally generated demo screenshot or its site copy"
+    },
+    {
+      "path": "docs/assets/images/list-large.png",
+      "bytes": 130192,
+      "sha256": "ec4373934c77b9f6cc4336edddb566a2a8a63e8e5e791cb82c70fc76bcd77761",
+      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/assets/images/list-large.png",
+      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
+      "gitBlob": "1d2d174965d768faf6092879daf1881628f11b99",
+      "origin": "Locally generated demo screenshot or its site copy"
+    },
+    {
+      "path": "docs/assets/images/list-small.png",
+      "bytes": 80507,
+      "sha256": "dcdd067d10f7d29cc23f1f896d7636115e6e0d1a512d1951c8933ef092be2522",
+      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/assets/images/list-small.png",
+      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
+      "gitBlob": "78471e695ef6a968f005fac5d4166324350f3552",
+      "origin": "Locally generated demo screenshot or its site copy"
+    },
+    {
+      "path": "docs/assets/images/list.png",
+      "bytes": 113260,
+      "sha256": "83a4c086d2487f478729d43bcacc5df83e9aade2e96b9ff4b858b2835a68559d",
+      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/assets/images/list.png",
+      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
+      "gitBlob": "1262aff24b5d5e10d370fdce0b4dfb4b796a8c97",
+      "origin": "Locally generated demo screenshot or its site copy"
+    },
+    {
+      "path": "docs/assets/images/protection-tooltip.png",
+      "bytes": 9579,
+      "sha256": "6747eb47afb63fb5cf9a6e164141acb5b422df7b0a0bfea760745513cb6da387",
+      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/assets/images/protection-tooltip.png",
+      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
+      "gitBlob": "2e33cdeebf6d703e29c5ca657d8e4793e436530f",
+      "origin": "Locally generated demo screenshot or its site copy"
+    },
+    {
+      "path": "docs/assets/images/settings-en.png",
+      "bytes": 95914,
+      "sha256": "916cc3aa5bd9fbdc9d6a50bf45fd6214420068b4062d2f5b57abfb396cc49f87",
+      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/assets/images/settings-en.png",
+      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
+      "gitBlob": "a91800958da2ddac4148ca3951a2c39e73f0ac12",
+      "origin": "Locally generated demo screenshot or its site copy"
+    },
+    {
+      "path": "docs/assets/images/settings-startup.png",
+      "bytes": 70958,
+      "sha256": "ebace741a286bc868528f77414d3c1697be38c7153a72ff1d41cc269262742c5",
+      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/assets/images/settings-startup.png",
+      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
+      "gitBlob": "4d294119283bcef26b7208e8d04e35330d091e4e",
+      "origin": "Locally generated demo screenshot or its site copy"
+    },
+    {
+      "path": "docs/assets/images/settings.png",
+      "bytes": 77358,
+      "sha256": "28a6e08a6d24dfc4106a6bc02f3bc3bbb13c3726949669e2fbe05179c7e1446d",
+      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/assets/images/settings.png",
+      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
+      "gitBlob": "4a9c1a29c1726323fe5df155ac54e23f6bcf5a50",
+      "origin": "Locally generated demo screenshot or its site copy"
+    },
+    {
+      "path": "docs/assets/images/stop-result.png",
+      "bytes": 14757,
+      "sha256": "86c618738e6c5a4c2c08542765a12e39e1edb32322459bb4897fb3c291ca2244",
+      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/assets/images/stop-result.png",
+      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
+      "gitBlob": "fe49f1229922ea2032cfd49009cb3e19905fbb10",
+      "origin": "Locally generated demo screenshot or its site copy"
+    }
+  ]
+}
