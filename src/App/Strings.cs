@@ -27,7 +27,7 @@ namespace WhatThePort.App {
             {"Only the listening process was stopped. Child processes remain running.","포트를 사용 중인 프로세스 하나만 종료했습니다. 하위 프로세스는 계속 실행됩니다."},{"Force stop is manual only.","강제 종료는 직접 확인한 경우에만 가능합니다."},{"Process identity unavailable; stop cancelled.","프로세스 식별 정보를 확인할 수 없어 종료를 취소했습니다."},
             {"Close","닫기"},{"Process exit confirmation timed out.","종료 요청 후 완료 확인 시간이 초과되었습니다."},
             {"FONT SIZE","글꼴 크기"},{"Invalid font percentage.","글꼴 크기는 80–125%로 설정해 주세요."},{"BACKGROUND OPACITY","배경 불투명도"},
-            {"Start when I sign in to Windows","Windows 로그인 시 자동 실행"},{"Starts this EXE in the tray. Save again after moving the file.","현재 EXE를 트레이에서 시작합니다. 파일을 옮기면 다시 저장해 주세요."},
+            {"Start when I sign in to Windows","Windows 로그인 시 자동 실행"},{"Use this version at sign-in","현재 버전으로 자동 실행 등록"},{"Currently registered: {0}","현재 등록 파일: {0}"},
             {"Resume alerts","알림 재개"},{"Resume alerts · paused until {0}","알림 재개 · {0}까지 중지"},{"Pause or resume resource notifications","리소스 알림 일시 중지 또는 재개"},{"Alerts resumed.","알림을 재개했습니다."},
             {"Started via","실행 출처"},{"Connected apps","연결 앱"},{"No identified local apps","확인된 로컬 앱 없음"},{"Via {0}","{0}에서 실행"},{"Connected: {0}","연결: {0}"},
             {"Servers","서버"},{"Clean up","서버 정리"},{"Settings","설정"},{"Project links","프로젝트 연결"},{"Links","연결"},

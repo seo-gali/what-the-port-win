@@ -88,8 +88,14 @@ namespace WhatThePort {
                 }finally{if(owned)mutex.ReleaseMutex();}
             }
         }
+        const string SettingsFile="settings.json";
+        Settings ReadSettings(){
+            var settings=Read<Settings>(SettingsFile) ?? new Settings();
+            settings.Validate();
+            return settings;
+        }
         public Settings LoadSettings() {
-            try { var s=Read<Settings>("settings.json") ?? new Settings(); s.Validate(); return s; }
+            try { return ReadSettings(); }
             catch { LastError="Settings could not be read. Safe defaults are active; save Settings to repair."; return new Settings(); }
         }
         public List<ProjectLink> LoadLinks() {
@@ -101,7 +107,18 @@ namespace WhatThePort {
             }
             catch { LastError="Project links could not be read. Check the links file."; return new List<ProjectLink>(); }
         }
-        public void SaveSettings(Settings s) { s.Validate(); Save(()=>Write("settings.json",s)); }
+        public void SaveSettings(Settings s,bool repair=false) {
+            s.Validate();
+            Save(delegate {
+                string backup=null;
+                try { ReadSettings(); }
+                catch(Exception error) {
+                    if(!repair)throw new IOException("Settings could not be read. Safe defaults are active; save Settings to repair.",error);
+                    backup=Path.Combine(Root,SettingsFile+".recovery-"+Guid.NewGuid().ToString("N")+".bak");
+                }
+                Write(SettingsFile,s,backup);
+            });
+        }
         public void SaveLink(ProjectLink link) {
             link.Validate();
             Save(delegate {
@@ -121,11 +138,11 @@ namespace WhatThePort {
             string path=Path.Combine(Root,name); if (!File.Exists(path)) return null;
             using (var file=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete)) { if (file.Length > 1024*1024) throw new InvalidDataException(); return new DataContractJsonSerializer(typeof(T)).ReadObject(file) as T; }
         }
-        void Write<T>(string name, T data) {
+        void Write<T>(string name, T data,string backup=null) {
             Directory.CreateDirectory(Root); string target=Path.Combine(Root,name), temp=target+"."+Guid.NewGuid().ToString("N")+".tmp";
             try {
                 using (var file=File.Create(temp)) new DataContractJsonSerializer(typeof(T)).WriteObject(file,data);
-                if (File.Exists(target)) File.Replace(temp,target,null); else File.Move(temp,target);
+                if (File.Exists(target)) File.Replace(temp,target,backup); else File.Move(temp,target);
             } finally { if (File.Exists(temp)) File.Delete(temp); }
         }
         public static string Json<T>(T data) { using (var stream=new MemoryStream()) { new DataContractJsonSerializer(typeof(T)).WriteObject(stream,data); return Encoding.UTF8.GetString(stream.ToArray()); } }

@@ -26,7 +26,8 @@ public static class CoreTests {
     static void ResourceTests(){
         string root=Directory.GetCurrentDirectory();
         string folder=Path.Combine(temp,"verified-fonts");Directory.CreateDirectory(folder);
-        foreach(var file in Directory.GetFiles(Path.Combine(root,"assets","fonts")))File.Copy(file,Path.Combine(folder,Path.GetFileName(file)));
+        foreach(var file in Directory.GetFiles(Path.Combine(root,"assets","fonts"),"*.ttf"))File.Copy(file,Path.Combine(folder,Path.GetFileName(file)));
+        File.WriteAllText(Path.Combine(folder,"OFL.txt"),"Presence-only fixture; the build verifies the actual OFL bytes.");
         ResourceIntegrity.VerifyFontDirectory(folder);Check("approved fonts pass the embedded hash manifest",true);
         string font=Path.Combine(folder,"Geist-Regular.ttf");byte[] approved=File.ReadAllBytes(font);
         using(var stream=new MemoryStream(approved)){ResourceIntegrity.Verify("assets/fonts/Geist-Regular.ttf",stream);Check("verified bytes remain readable from the start",stream.Position==0);}
@@ -57,7 +58,9 @@ public static class CoreTests {
             long written=RegistryWriteTime(registryPath);Thread.Sleep(30);StartupRegistration.Set(true,executable,folder,registryPath);
             Check("unchanged startup does not rewrite its registry value",RegistryWriteTime(registryPath)==written);
             StartupRegistration.Set(true,executable.ToUpperInvariant(),folder,registryPath);Check("Windows path casing alone does not rewrite startup",RegistryWriteTime(registryPath)==written);
-            string moved=Path.Combine(temp,"moved app.exe");File.WriteAllText(moved,"fixture");StartupRegistration.Set(true,moved,folder,registryPath);
+            string moved=Path.Combine(temp,"moved app.exe");File.WriteAllText(moved,"fixture");
+            Check("startup distinguishes the old download from the current executable",StartupRegistration.UsesExecutable(executable,registryPath)&&!StartupRegistration.UsesExecutable(moved,registryPath));
+            StartupRegistration.Set(true,moved,folder,registryPath);
             using(var key=Registry.CurrentUser.OpenSubKey(registryPath))Check("moving the executable updates its startup target",(string)key.GetValue("What the Port")=="\""+moved+"\" --background");
             using(var key=Registry.CurrentUser.OpenSubKey(registryPath,true)){key.SetValue("What the Port","\""+executable+"\" --BACKGROUND");key.SetValue("Unrelated app","keep");}
             StartupRegistration.Set(true,executable,folder,registryPath);
@@ -148,6 +151,10 @@ public static class CoreTests {
         settings.PanelLeft=null;settings.PanelBottom=null;store.SaveSettings(settings);Check("panel position reset persists",!store.LoadSettings().PanelLeft.HasValue&&!store.LoadSettings().PanelBottom.HasValue);
         settings.Cleanup="Ask";store.SaveSettings(settings);Check("atomic settings replacement",store.LoadSettings().Cleanup=="Ask");
         File.WriteAllText(Path.Combine(temp,"settings.json"),"{bad");Check("corrupt settings use safe defaults",store.LoadSettings().Cleanup=="Off"&&store.LastError!=null);
+        ThrowsIo("automatic settings save refuses to replace damaged input",()=>store.SaveSettings(new Settings()));
+        Check("damaged settings survive automatic save",File.ReadAllText(Path.Combine(temp,"settings.json"))=="{bad");
+        store.SaveSettings(settings,repair:true);
+        Check("explicit repair saves settings and keeps original bytes",store.LoadSettings().Cleanup==settings.Cleanup&&File.ReadAllText(Directory.GetFiles(temp,"settings.json.recovery-*.bak").Single())=="{bad");
         settings.IdleHours=Double.NaN;Throws("NaN threshold rejected",()=>settings.Validate());settings.IdleHours=4;settings.ScanSeconds=0;Throws("invalid sampling interval rejected",()=>settings.Validate());
         store.SaveLink(link);Check("project link round-trip",store.LinkFor(new Server{Port=3000,Folder=temp}).Session=="abc-123");
         Check("port reuse cannot inherit another project session",store.LinkFor(new Server{Port=3000,Folder=temp+"-different"})==null);

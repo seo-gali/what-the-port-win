@@ -131,6 +131,12 @@ const tree=await call('Accessibility.getFullAXTree');
 check('screen reader tree exposes menu and screenshot text',tree.nodes.some(n=>n.role?.value==='button'&&n.name?.value.includes('메뉴'))&&tree.nodes.some(n=>n.role?.value==='image'&&n.name?.value.includes('설정 화면')));
 await navigate('/guide.html',390,844);
 check('guide serves readable Korean UTF-8 instructions',await evaluate('document.querySelector("main h1").textContent === "사용 가이드" && document.querySelector("#start").textContent.includes("앱 종료") && !document.querySelector("main").textContent.includes("??") && !document.querySelector("main").textContent.includes("\uFFFD")'));
+const lazyShot='img[data-resource-src$="/settings-en.png"]';
+check('collapsed guide screenshot stays unfetched on first view',await evaluate('!document.querySelector('+JSON.stringify(lazyShot)+').hasAttribute("src")&&!performance.getEntriesByType("resource").some(r=>r.name.endsWith("/settings-en.png"))'));
+await evaluate('(()=>{const image=document.querySelector('+JSON.stringify(lazyShot)+');image.closest("details").open=true;image.scrollIntoView({behavior:"instant"});})()');
+for(let i=0;i<30&&!await evaluate('document.querySelector('+JSON.stringify(lazyShot)+').src.startsWith("blob:")');i++)await new Promise(r=>setTimeout(r,50));
+check('opening a collapsed screenshot loads verified bytes only when visible',await evaluate('document.querySelector('+JSON.stringify(lazyShot)+').decode().then(()=>true,()=>false)'));
+await evaluate('document.querySelector('+JSON.stringify(lazyShot)+').closest("details").open=false;window.scrollTo({top:0,behavior:"instant"});');
 check('guide keeps its page navigation selected',await evaluate('document.querySelector("#main-nav [aria-current=page]")?.getAttribute("href")==="guide.html"'));
 await evaluate('document.querySelector(".guide-toc a[href$=links]").click()');
 await new Promise(r=>setTimeout(r,650));
@@ -244,6 +250,9 @@ check('guide download names include the release version',await evaluate(`documen
 check('Chrome saves the release-named ZIP with unchanged bytes',(await downloadedFile('#cli a[download]',zipDownloadName)).equals(archive));
 const packageInfo=await(await fetch(base+'/downloads/PACKAGE-INFO.json')).json();
 check('published package information matches ZIP',packageInfo.archive.sha256===createHash('sha256').update(archive).digest('hex')&&packageInfo.archive.bytes===archive.length);
+const antivirusInfo=await(await fetch(base+'/downloads/ANTIVIRUS-INFO.json')).json();
+const expectedAntivirus=new Map([['WhatThePort.exe',exeInfo.executable.sha256],['WhatThePort-Windows-x64.zip',packageInfo.archive.sha256],...packageInfo.binaries.map(binary=>['zip/'+binary.name,binary.sha256])]);
+check('published antivirus record matches all five released artifacts',antivirusInfo.releaseVersion===exeInfo.executable.version&&antivirusInfo.files.length===expectedAntivirus.size&&antivirusInfo.files.every(f=>f.sha256===expectedAntivirus.get(f.name)&&expectedAntivirus.delete(f.name))&&expectedAntivirus.size===0);
 check('package information uses JSON content type',(await fetch(base+'/downloads/PACKAGE-INFO.json',{method:'HEAD'})).headers.get('content-type')?.includes('application/json'));
 for(const file of (await fs.readdir(path.join(project,'docs'))).filter(file=>/^google[0-9a-f]+\.html$/.test(file))){
  const verification=await fetch(base+'/'+file);

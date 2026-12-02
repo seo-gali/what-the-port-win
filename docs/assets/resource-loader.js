@@ -13,6 +13,14 @@
     if (!response.ok) throw Error('리소스 없음: ' + url.pathname.split('/').pop());
     return response;
   }
+  function report(error) {
+    let status = document.getElementById('site-status');
+    if (!status) { status = document.createElement('p'); document.querySelector('main').prepend(status); }
+    status.className = 'resource-error';
+    status.setAttribute('role', 'alert');
+    status.textContent = '파일 검증에 실패했습니다. 새로고침해 주세요. ' + error.message;
+    return false;
+  }
   window.resourcesReady = (async () => {
     const response = await checkedFetch(manifestURL, script.dataset.manifestIntegrity);
     const manifest = await response.json();
@@ -43,22 +51,48 @@
       const item = await resource(relative);
       return item.url ??= URL.createObjectURL(new Blob([item.bytes], {type: item.type}));
     }
-    const images = [...document.querySelectorAll('img[data-resource-src]')].map(async image => {
-      image.src = await blob(image.dataset.resourceSrc);
-    });
-    const links = [...document.querySelectorAll('a[data-resource-href]')].map(async link => {
-      const image = link.querySelector('[data-resource-src]');
+    async function loadLink(link, image) {
       if (image && new URL(link.dataset.resourceHref, document.baseURI).href !== new URL(image.dataset.resourceSrc, document.baseURI).href) throw Error('이미지 링크 불일치');
       link.href = await blob(link.dataset.resourceHref);
-    });
-    await Promise.all([...fonts, ...images, ...links]);
+    }
+    const eager = [];
+    const lazy = new Map();
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) if (entry.isIntersecting) lazy.get(entry.target)?.();
+    }, {rootMargin: '200px'});
+    for (const image of document.querySelectorAll('img[data-resource-src]')) {
+      const link = image.closest('a[data-lightbox][data-resource-href]');
+      async function load() {
+        image.src = await blob(image.dataset.resourceSrc);
+        if (link) await loadLink(link, image);
+      }
+      if (!link || image.loading !== 'lazy') {
+        eager.push(load());
+        continue;
+      }
+      function start() {
+        if (!link.resourceReady) {
+          observer.unobserve(image);
+          lazy.delete(image);
+          link.resourceReady = load().catch(report);
+        }
+        return link.resourceReady;
+      }
+      link.tabIndex = 0;
+      link.setAttribute('role', 'link');
+      link.addEventListener('focus', start, {once: true});
+      link.addEventListener('click', start, {once: true, capture: true});
+      link.addEventListener('keydown', event => {
+        if (event.key === 'Enter' && !link.hasAttribute('href')) {
+          event.preventDefault();
+          link.click();
+        }
+      });
+      lazy.set(image, start);
+      observer.observe(image);
+    }
+    for (const link of document.querySelectorAll('a[data-resource-href]:not([data-lightbox])')) eager.push(loadLink(link));
+    await Promise.all([...fonts, ...eager]);
     return true;
-  })().catch(error => {
-    let status = document.getElementById('site-status');
-    if (!status) { status = document.createElement('p'); document.querySelector('main').prepend(status); }
-    status.className = 'resource-error';
-    status.setAttribute('role', 'alert');
-    status.textContent = '파일 검증에 실패했습니다. 새로고침해 주세요. ' + error.message;
-    return false;
-  });
+  })().catch(report);
 })();

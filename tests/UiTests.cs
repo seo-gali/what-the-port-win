@@ -357,6 +357,16 @@ public static class UiTests {
         string savedCommand;using(var key=Registry.CurrentUser.OpenSubKey(StartupRegistry(storage)))savedCommand=(string)key.GetValue("What the Port");
         Click(ByName("Settings (Ctrl+,)"));All(Body()).OfType<Slider>().Single(s=>(string)s.Tag=="opacity").Value=75;Click(ByName("Save preferences"));
         using(var key=Registry.CurrentUser.OpenSubKey(StartupRegistry(storage)))Check("saving unrelated preferences preserves registry startup without lnk files",new WhatThePort.Store(storage).LoadSettings().PanelOpacity==75&&(string)key.GetValue("What the Port")==savedCommand&&!Directory.Exists(Path.Combine(storage,"startup")));
+        string older=Path.Combine(storage,"WhatThePort-v0.0.0.exe");File.WriteAllText(older,"fixture");
+        WhatThePort.StartupRegistration.Set(true,older,Path.Combine(storage,"startup"),StartupRegistry(storage));
+        Click(ByName("Settings (Ctrl+,)"));
+        Check("old startup target offers explicit rebind and identifies the registered file",AutomationProperties.GetHelpText(ByName("Use this version at sign-in")).Contains("WhatThePort-v0.0.0.exe"));
+        Click(ByName("Save preferences"));
+        Check("unrelated save leaves previous startup executable registered",WhatThePort.StartupRegistration.UsesExecutable(older,StartupRegistry(storage)));
+        Click(ByName("Settings (Ctrl+,)"));Click(ByName("Use this version at sign-in"));Click(ByName("Discard changes"));
+        Check("discard leaves previous startup executable registered",WhatThePort.StartupRegistration.UsesExecutable(older,StartupRegistry(storage)));
+        Click(ByName("Settings (Ctrl+,)"));Click(ByName("Use this version at sign-in"));Click(ByName("Save preferences"));
+        Check("explicit rebind saves current executable for sign-in",WhatThePort.StartupRegistration.UsesExecutable(Assembly.GetEntryAssembly().Location,StartupRegistry(storage)));
         Click(ByName("Settings (Ctrl+,)"));All(Body()).OfType<System.Windows.Controls.Primitives.ToggleButton>().Single(t=>(string)t.Tag=="startup").IsChecked=false;Click(ByName("Save preferences"));
         Check("startup toggle off removes isolated registration",!WhatThePort.StartupRegistration.IsEnabled(Path.Combine(storage,"startup"),StartupRegistry(storage)));
         string blockedShortcut=Path.Combine(storage,"startup","What the Port.lnk");Directory.CreateDirectory(blockedShortcut);

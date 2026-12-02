@@ -74,7 +74,27 @@ try {
         $stale = [regex]::Replace([IO.File]::ReadAllText($page), '\bdownload="[^"]*"', 'download="stale-download.bin"')
         [IO.File]::WriteAllText($page, $stale, (New-Object Text.UTF8Encoding($false)))
     }
-    & (Join-Path $testRoot 'scripts\prepare-site.ps1') -AllowUnsigned
+    $prepare = Join-Path $testRoot 'scripts\prepare-site.ps1'
+    $publicAntivirus = Join-Path $testRoot 'docs\downloads\ANTIVIRUS-INFO.json'
+    $beforeAntivirus = Hash $publicAntivirus
+    $beforeExe = Hash (Join-Path $testRoot 'docs\downloads\WhatThePort.exe')
+    $beforePage = Hash (Join-Path $testRoot 'docs\index.html')
+    Reject 'existing scan record is rejected for newly built bytes' { & $prepare -AllowUnsigned }
+    $candidate = Get-Content -LiteralPath (Join-Path $testRoot 'artifacts\single-file-verification.json') -Raw | ConvertFrom-Json
+    $candidateZip = Get-Content -LiteralPath (Join-Path $testRoot 'artifacts\package-verification.json') -Raw | ConvertFrom-Json
+    $scan = [ordered]@{releaseVersion=$candidate.executable.version;status='NotScanned';files=@(
+        @{name='WhatThePort.exe';sha256=$candidate.executable.sha256},
+        @{name='WhatThePort-Windows-x64.zip';sha256=$candidateZip.archive.sha256}
+    ) + @($candidateZip.binaries | ForEach-Object { @{name='zip/'+$_.name;sha256=$_.sha256} })}
+    $scanPath = Join-Path $testRoot 'artifacts\candidate-antivirus.json'
+    $validScan = $scan | ConvertTo-Json -Depth 4
+    $scan.files[-1].sha256 = '0' * 64
+    [IO.File]::WriteAllText($scanPath, ($scan | ConvertTo-Json -Depth 4))
+    Reject 'scan record with wrong internal binary hash is rejected' { & $prepare -AllowUnsigned -AntivirusRecord $scanPath }
+    Check 'rejected scan records preserve public files and page' ((Hash $publicZip) -eq $beforePublic -and (Hash (Join-Path $testRoot 'docs\downloads\WhatThePort.exe')) -eq $beforeExe -and (Hash $publicAntivirus) -eq $beforeAntivirus -and (Hash (Join-Path $testRoot 'docs\index.html')) -eq $beforePage)
+    [IO.File]::WriteAllText($scanPath, $validScan)
+    & $prepare -AllowUnsigned -AntivirusRecord $scanPath
+    Check 'matching candidate record is published unchanged' ((Hash $publicAntivirus) -eq (Hash $scanPath))
     Check 'explicit test distribution publishes verified ZIP' ((Hash $publicZip) -eq (Hash $zipPath))
     Check 'test distribution publishes integrity report' (Test-Path -LiteralPath (Join-Path $testRoot 'docs\downloads\PACKAGE-INFO.json'))
     $singleVerify = Join-Path $testRoot 'scripts\verify-single-file.ps1'
@@ -87,12 +107,25 @@ try {
     $exeDownloadName = "WhatThePort-v${releaseVersion}.exe"
     $zipDownloadName = "WhatThePort-v${releaseVersion}-Windows-x64.zip"
     $namesUpdated = $true
+    $scanNoticesUpdated = $true
     foreach ($pageName in @('index.html','guide.html')) {
         $prepared = [IO.File]::ReadAllText((Join-Path $testRoot ('docs\' + $pageName)))
+        $scanNoticesUpdated = $scanNoticesUpdated -and $prepared.Contains('<span data-antivirus-summary>') -and -not $prepared.Contains('3/71') -and -not $prepared.Contains('4/66')
         $namesUpdated = $namesUpdated -and $prepared.Contains('download="' + $exeDownloadName + '"') -and $prepared.Contains('download="' + $zipDownloadName + '"') -and -not $prepared.Contains('stale-download.bin')
     }
+    Check 'preparation removes stale detection counts from both pages' $scanNoticesUpdated
     Check 'preparation refreshes stale saved filenames from actual release metadata' $namesUpdated
     $checksums = [IO.File]::ReadAllText((Join-Path $testRoot 'docs\downloads\SHA256SUMS.txt'))
+    $reported = $validScan | ConvertFrom-Json
+    $reported.status = 'DetectionsReported'
+    $reported.files[0] | Add-Member NoteProperty virusTotal @{detections=2;engines=70}
+    $reported.files[1] | Add-Member NoteProperty virusTotal @{detections=1;engines=66}
+    [IO.File]::WriteAllText($scanPath, ($reported | ConvertTo-Json -Depth 5))
+    & $prepare -AllowUnsigned -AntivirusRecord $scanPath
+    Check 'both pages display the new record detection counts' (
+        [IO.File]::ReadAllText((Join-Path $testRoot 'docs\index.html')).Contains('VirusTotal EXE 2/70, ZIP 1/66') -and
+        [IO.File]::ReadAllText((Join-Path $testRoot 'docs\guide.html')).Contains('VirusTotal EXE 2/70, ZIP 1/66')
+    )
     Check 'checksums use release filenames without changing their bytes' ($checksums.Contains((Hash $publicExecutable).ToLowerInvariant() + '  ' + $exeDownloadName) -and $checksums.Contains((Hash $publicZip).ToLowerInvariant() + '  ' + $zipDownloadName))
     Reject 'standalone wrong checksum is rejected' { & $singleVerify -ExecutablePath $singleExecutable -ExpectedHash ('0' * 64) }
     Reject 'unsigned standalone fails signature requirement' { & $singleVerify -ExecutablePath $singleExecutable -RequireSignature }

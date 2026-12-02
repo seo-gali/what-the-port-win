@@ -34,7 +34,7 @@ namespace WhatThePort.App {
         Settings settings;
         sealed class SettingsDraft {
             public string Language,Scan,Memory,Growth,Cpu,Idle,Cleanup,Terminal;
-            public bool Notifications,AllListeners,Startup;
+            public bool Notifications,AllListeners,Startup,InitialStartup,StartupMismatch,RebindStartup;
             public int Opacity,FontScale;
         }
         SettingsDraft settingsDraft;
@@ -459,7 +459,11 @@ namespace WhatThePort.App {
         ComboBox Select(string label,string value,params string[] choices){Caption(label);var combo=new ComboBox{Tag="select-"+label,ItemsSource=choices,SelectedItem=value,Margin=new Thickness(3,0,3,0)};AutomationProperties.SetName(combo,T(label));body.Children.Add(combo);return combo;}
         CheckBox Check(string label,bool value){var check=new CheckBox{Tag="check-"+label,Content=T(label),IsChecked=value,Margin=new Thickness(3,15,0,0)};AutomationProperties.SetName(check,T(label));body.Children.Add(check);return check;}
         void SettingsView(){
-            if(settingsDraft==null)settingsDraft=new SettingsDraft{Language=settings.Language,Scan=settings.ScanSeconds.ToString(),Memory=settings.MemoryGB.ToString(CultureInfo.InvariantCulture),Growth=settings.GrowthMB.ToString(),Cpu=settings.CpuPercent.ToString(),Idle=settings.IdleHours.ToString(CultureInfo.InvariantCulture),Notifications=settings.Notifications,Cleanup=settings.Cleanup,Terminal=settings.Terminal,AllListeners=settings.AllListeners,Startup=!demo&&StartupRegistration.IsEnabled(startupFolder,startupRegistryPath),Opacity=settings.PanelOpacity??100,FontScale=settings.FontScale??100};
+            string executable=System.Reflection.Assembly.GetEntryAssembly().Location;
+            if(settingsDraft==null){
+                bool registered=!demo&&StartupRegistration.IsEnabled(startupFolder,startupRegistryPath);
+                settingsDraft=new SettingsDraft{Language=settings.Language,Scan=settings.ScanSeconds.ToString(),Memory=settings.MemoryGB.ToString(CultureInfo.InvariantCulture),Growth=settings.GrowthMB.ToString(),Cpu=settings.CpuPercent.ToString(),Idle=settings.IdleHours.ToString(CultureInfo.InvariantCulture),Notifications=settings.Notifications,Cleanup=settings.Cleanup,Terminal=settings.Terminal,AllListeners=settings.AllListeners,Startup=registered,InitialStartup=registered,StartupMismatch=registered&&!StartupRegistration.UsesExecutable(executable,startupRegistryPath),Opacity=settings.PanelOpacity??100,FontScale=settings.FontScale??100};
+            }
             var draft=settingsDraft;
             title.Text=T("Settings");
             var language=Select("LANGUAGE / 언어",draft.Language=="ko"?"한국어":"English","한국어","English");
@@ -478,7 +482,23 @@ namespace WhatThePort.App {
             var terminal=Select("PREFERRED TERMINAL",draft.Terminal,"PowerShell","Windows Terminal");
             var all=Check("Show all user TCP listeners",draft.AllListeners);
             var startupRow=Columns(-1,46);startupRow.Margin=new Thickness(3,18,3,0);Cell(startupRow,Text("Start when I sign in to Windows",12,"#F5F5F7"),0);
-            var startup=new ToggleButton{Tag="startup",Style=(Style)Window.FindResource("Switch"),IsChecked=draft.Startup};AutomationProperties.SetName(startup,T("Start when I sign in to Windows"));startup.ToolTip=T("Starts this EXE in the tray. Save again after moving the file.");Cell(startupRow,startup,1);body.Children.Add(startupRow);
+            var startup=new ToggleButton{Tag="startup",Style=(Style)Window.FindResource("Switch"),IsChecked=draft.Startup};AutomationProperties.SetName(startup,T("Start when I sign in to Windows"));Cell(startupRow,startup,1);body.Children.Add(startupRow);
+            if(draft.StartupMismatch){
+                Button rebind=null;
+                rebind=Button("Use this version at sign-in",delegate{draft.RebindStartup=true;rebind.IsEnabled=false;},"Use this version at sign-in");
+                rebind.Tag="startup-rebind";
+                string registeredFile=StartupRegistration.RegisteredFileName(startupRegistryPath);
+                if(!String.IsNullOrEmpty(registeredFile)){
+                    rebind.ToolTip=F("Currently registered: {0}",registeredFile);
+                    AutomationProperties.SetHelpText(rebind,(string)rebind.ToolTip);
+                }
+                rebind.Margin=new Thickness(3,4,3,0);
+                rebind.IsEnabled=!draft.RebindStartup;
+                rebind.Visibility=draft.Startup?Visibility.Visible:Visibility.Collapsed;
+                startup.Checked+=delegate{rebind.Visibility=Visibility.Visible;};
+                startup.Unchecked+=delegate{rebind.Visibility=Visibility.Collapsed;};
+                body.Children.Add(rebind);
+            }
             startup.Checked+=delegate{draft.Startup=true;};startup.Unchecked+=delegate{draft.Startup=false;};
             Caption("BACKGROUND OPACITY");var opacityCaption=(TextBlock)body.Children[body.Children.Count-1];opacityCaption.Text+=" · "+draft.Opacity+"%";
             var opacity= new Slider{Minimum=40,Maximum=100,Value=draft.Opacity,TickFrequency=5,IsSnapToTickEnabled=true,Margin=new Thickness(3,0,3,0),Tag="opacity"};opacity.SetResourceReference(FrameworkElement.MinHeightProperty,"ControlHitSize");AutomationProperties.SetName(opacity,T("BACKGROUND OPACITY"));AutomationProperties.SetAutomationId(opacity,(string)opacity.Tag);body.Children.Add(opacity);
@@ -490,8 +510,8 @@ namespace WhatThePort.App {
                 var next=new Settings{Language=(string)language.SelectedItem=="English"?"en":"ko",ScanSeconds=Int32.Parse(scan.Text,CultureInfo.InvariantCulture),MemoryGB=Double.Parse(memory.Text,CultureInfo.InvariantCulture),GrowthMB=Int32.Parse(growth.Text,CultureInfo.InvariantCulture),CpuPercent=Int32.Parse(cpu.Text,CultureInfo.InvariantCulture),IdleHours=Double.Parse(idle.Text,CultureInfo.InvariantCulture),Notifications=notify.IsChecked==true,Cleanup=modes[cleanup.SelectedIndex],Terminal=(string)terminal.SelectedItem,AllListeners=all.IsChecked==true};
                 next.PanelLeft=settings.PanelLeft;next.PanelBottom=settings.PanelBottom;next.PanelWidth=settings.PanelWidth;next.PanelHeight=settings.PanelHeight;next.PanelOpacity=draft.Opacity;next.FontScale=draft.FontScale;next.Validate();
                 if(!demo){
-                    store.SaveSettings(next);
-                    try{StartupRegistration.Set(draft.Startup,System.Reflection.Assembly.GetEntryAssembly().Location,startupFolder,startupRegistryPath);}
+                    store.SaveSettings(next,repair:true);
+                    try{if(draft.Startup!=draft.InitialStartup||(draft.Startup&&draft.RebindStartup))StartupRegistration.Set(draft.Startup,executable,startupFolder,startupRegistryPath);}
                     catch{store.SaveSettings(settings);throw;}
                 }
                 if(!demo)SecurityLog.Write(store.Root,SecurityEvent.PreferencesSaved);settings=next;strings.Language=settings.Language;UpdateTrayMenu();timer.Interval=TimeSpan.FromSeconds(settings.ScanSeconds);Navigate("list");Notice(demo?"Demo preferences applied for this session.":"Preferences saved.");
@@ -564,7 +584,7 @@ namespace WhatThePort.App {
         }
         void UpdateTrayMenu(){
             if(tray==null)return;
-            tray.SetMenu(new[]{T("Open What the Port")+"\tCtrl+Alt+P",T("Clean up…"),T("Settings…"),T(DateTime.UtcNow<snoozeUntil?"Resume alerts":"Snooze alerts for 1 hour"),null,T("Quit")},delegate(int item){if(item==0)Show();else if(item==1){EnterCleanup();Show();}else if(item==2){Navigate("settings");Show();}else if(item==3){ToggleSnooze();if(IsVisible)return;if(settings.Notifications)tray.Notify(T("What the Port"),T(DateTime.UtcNow<snoozeUntil?"Alerts snoozed for one hour.":"Alerts resumed."));}else if(item==5)Quit();});UpdateTray();
+            tray.SetMenu(new[]{T("Open What the Port")+" v"+AppVersion.Current+"\tCtrl+Alt+P",T("Clean up…"),T("Settings…"),T(DateTime.UtcNow<snoozeUntil?"Resume alerts":"Snooze alerts for 1 hour"),null,T("Quit")},delegate(int item){if(item==0)Show();else if(item==1){EnterCleanup();Show();}else if(item==2){Navigate("settings");Show();}else if(item==3){ToggleSnooze();if(IsVisible)return;if(settings.Notifications)tray.Notify(T("What the Port"),T(DateTime.UtcNow<snoozeUntil?"Alerts snoozed for one hour.":"Alerts resumed."));}else if(item==5)Quit();});UpdateTray();
         }
         static UIElement DotGrid(){var canvas=new Canvas{Width=19,Height=19};for(int y=0;y<4;y++)for(int x=0;x<4;x++){var dot=new System.Windows.Shapes.Ellipse{Width=3,Height=3,Fill=B("#FFB224")};Canvas.SetLeft(dot,x*5);Canvas.SetTop(dot,y*5);canvas.Children.Add(dot);}return canvas;}
         void UpdateTray(){if(tray==null)return;tray.Update("What the Port · "+F("{0} servers · monitoring",current.Servers.Count)+" · "+Format.Total(current.ServerMemory),current.Servers.Any(s=>s.Warning!=null));}

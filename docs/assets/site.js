@@ -109,9 +109,12 @@ if (imageLinks.length) {
   closeButton.addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => opener?.focus());
   dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
-  for (const link of imageLinks) link.addEventListener('click', event => {
+  for (const link of imageLinks) link.addEventListener('click', async event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();if (!link.hasAttribute('href')) return;opener = link;
+    event.preventDefault();
+    if (!link.hasAttribute('href')) await link.resourceReady;
+    if (!link.hasAttribute('href') || dialog.open) return;
+    opener = link;
     const image = dialog.querySelector('img');
     image.src = link.href;image.alt = link.querySelector('img').alt;
     dialog.showModal();closeButton.focus();

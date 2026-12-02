@@ -59,7 +59,7 @@ node scripts/check-site.mjs
 
 앱이나 다운로드 산출물을 변경할 때만 [변경 범위별 검증](../CODING_STANDARDS.md#검증)과 배포 준비를 추가한다. 단일 EXE는 `scripts/test-single-file.ps1`, ZIP·게시 준비 스크립트는 `scripts/test-package.ps1`로 검사한다. 선택 CLI ZIP을 갱신해야 하거나 준비할 ZIP이 없을 때만 `scripts/package.ps1`을 실행한다. `scripts/prepare-site.ps1`은 단일 EXE를 빌드하고 공개 다운로드·검증 보고서를 갱신하므로 사이트 검사만을 위해 실행하지 않는다.
 
-정식 배포 준비는 신뢰된 서명·타임스탬프를 갖춘 산출물로 `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/prepare-site.ps1`을 실행한다. 미서명 시험 배포가 승인된 경우에만 `-AllowUnsigned`를 명시한다. 로컬 준비와 공개 게시는 별개이며, 게시에는 위 승인 규칙을 적용한다.
+정식 배포 준비는 신뢰된 서명·타임스탬프를 갖춘 산출물로 `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/prepare-site.ps1`을 실행한다. 미서명 시험 배포가 승인된 경우에만 `-AllowUnsigned`를 명시한다. 후보 EXE·ZIP과 내부 실행 파일의 해시를 모두 기록한 검사 JSON을 -AntivirusRecord로 전달한다. 이전 검사 기록만 있거나 파일·버전이 맞지 않으면 공개 파일을 교체하기 전에 중단한다. 첫 실행에서 생성된 artifacts/single-file-verification.json과 artifacts/package-verification.json의 해시를 대조할 수 있다. 검사를 하지 않은 파일은 NotScanned로 정확히 기록한다. 로컬 준비와 공개 게시는 별개이며, 게시에는 위 승인 규칙을 적용한다.
 검증 범위: 320·360·390·430·768·1024·1440px의 홈·가이드·라이선스·404, 가로 넘침, 스크롤 시 헤더 고정, 키보드 메뉴·탭, 목차 이동 위치, 이미지 확대·Esc 복귀, 대체 텍스트, 라이선스 원문 일치, 로컬 링크, 중첩 주소 404, EXE·ZIP·SHA-256. 휴대폰 구간은 Chrome의 모바일·터치 에뮬레이션으로 확인한다. 실제 iOS Safari·Android 기기 검증은 별도다.
 
 사이트 이미지는 최신 앱의 데모 캡처를 `docs/images/`에 두고 준비 스크립트로 `docs/assets/images/`에 복사한다. 한국어 9개 화면(최소·최대 크기와 설정 하단 포함), 영어 설정·종료 결과 예시, 보호 사유 도움말을 사용한다. README 소개 이미지 `docs/images/cover.jpg`는 실제 앱 캡처와 구분한 생성 일러스트다.

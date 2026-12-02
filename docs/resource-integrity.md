@@ -46,7 +46,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/prepare-web-resource
 
 JavaScript가 꺼져 있으면 본문·탐색·다운로드와 기본 글꼴을 제공한다.
 검증이 필요한 이미지·폰트와 직접 이미지 링크는 활성화하지 않는다.
-이미지는 검증 후 Blob URL로 표시하고, CSP는 같은 사이트의 검증 요청과 Blob 이미지 표시만 추가 허용한다.
+가이드 스크린샷은 화면에 가까워지거나 키보드로 선택하면 내려받아 해시를 검증한다. 이미지는 검증 후 Blob URL로 표시하고, CSP는 같은 사이트의 검증 요청과 Blob 이미지 표시만 추가 허용한다.
 실패하면 이미지를 대신 내려받지 않고 화면에 오류를 표시한다.
 
 ## 검증의 경계
