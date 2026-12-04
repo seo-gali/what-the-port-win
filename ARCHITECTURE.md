@@ -189,6 +189,8 @@ flowchart LR
 
 #### 15. 현재 호출자가 없는 이전 인스턴스 활성화 함수가 남아 있다
 
+후속 작업에서 호출자가 없는 송신 함수만 제거했다. 예전 창 메시지 처리와 현재 이벤트 기반 트레이 활성화는 유지한다.
+
 - **역할:** [Native.SignalExisting](https://github.com/seo-gali/what-the-port-win/blob/7afbe865b43826ef37e5cccdc8220d0b0b0e2534/src/Core/Native.cs#L185)은 창 메시지를 보내지만 현재 진입점은 이벤트와 `InstanceActivation`을 사용한다.
 - **문제:** 소스·테스트·스크립트·문서 전체 참조 검색에서 호출자를 찾지 못했다. 새 활성화 동작을 이 함수에서 수정해도 실제 경로는 바뀌지 않는다.
 - **최소 수정안:** 외부 메시지 호환성 필요 여부를 결정한 뒤 함수와 전용 `PostMessage` 선언을 제거한다. `Panel`의 메시지 수신까지 자동으로 없애지는 않는다.
@@ -262,6 +264,7 @@ flowchart LR
 | 보안 발견과 수정 상태 | [보안 검수](docs/security-audit.md) | 과거 1.1.7 재현과 1.1.8 수정을 구분한다. 과거 줄 번호는 당시 코드 기준이다. |
 | 접근성·Google 검수 | [접근성 기록](docs/accessibility-audit.md), [Google 다운로드 기록](docs/google-download-audit.md) | 날짜가 있는 과거 증거. 현재 버전의 인증·검사 결과가 아니다. |
 | 성능 | [성능 기준](docs/performance.md), [측정 이력](docs/resource-usage.md) | 방법과 과거 수치를 구분. 새 성능 보장은 재측정이 필요하다. |
+| 스캐너의 동작과 반례 | [스캐너 불변조건](SCANNER_INVARIANTS.md) | 프로세스 트리, TCP 집계, 종료 판단의 논증과 생성 테스트 범위. |
 | HTTP API·검색 기능의 향후 작업 | [API 기준](docs/api-design.md) | 조건부 작업 지침. 현재 앱에 HTTP API·DB가 있다는 뜻이 아니다. |
 | ZIP 사용 | [포터블 안내 원본](assets/portable-README.md) | 패키징 시 ZIP의 README가 된다. 저장소 README와 목적이 다르다. |
 | 과거 버전·실행 증거 | `docs/downloads/*-<버전>.json`, `artifacts/security`, `artifacts/verification`, `artifacts/decisions`, `artifacts/release-v*` | 증거·첨부 파일. 캐시로 간주해 지우지 않는다. artifacts는 Git 비추적이다. |

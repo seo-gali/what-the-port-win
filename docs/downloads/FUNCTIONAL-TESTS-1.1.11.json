@@ -1,0 +1,83 @@
+{
+    "releaseVersion":  "1.1.11",
+    "checkedAtUtc":  "2026-12-04T16:05:12.5925747Z",
+    "sourceBaseCommit":  "d6941a075eff6840308cd25254e733fb474e14e7",
+    "sourceTag":  "v1.1.11",
+    "artifacts":  {
+                      "standaloneSha256":  "66e3d684b8885c602280679862eab1ec756360eb7850ff31276f3075d7e52009",
+                      "zipSha256":  "b6457f487efb96685f1b1870c80cd49197e0fecc2e0d1a386adf16cd75b5984a",
+                      "zipBinaries":  [
+                                          {
+                                              "name":  "WhatThePort.exe",
+                                              "sha256":  "ce8c539a6b908f586a7241afada4b2a6bdcdd952ab12dcebe1917976a59115a6"
+                                          },
+                                          {
+                                              "name":  "WhatThePort.Core.dll",
+                                              "sha256":  "65600e784206304927c791ef1adfa2a8c0b36c39e056a53f2356d165655a758a"
+                                          },
+                                          {
+                                              "name":  "wtp.exe",
+                                              "sha256":  "9bf3706cfdbd6ad43d32ed155497873f9240b2f3d9a20ae7f88eae18ab37b6d1"
+                                          }
+                                      ]
+                  },
+    "runs":  [
+                 {
+                     "command":  "scripts/test.ps1",
+                     "exitCode":  0,
+                     "logSha256":  "b469c59f54bd3f2a733e01a1dda5ba9d23a995958b48e3c3637eb095044c794c",
+                     "core":  178,
+                     "ui":  261,
+                     "security":  24
+                 },
+                 {
+                     "command":  "scripts/test-single-file.ps1",
+                     "exitCode":  0,
+                     "logSha256":  "b551f8fff0fd34e78a38391e1c592878e80a050b94dceaa79a42aabdf47f15c0",
+                     "core":  178,
+                     "ui":  261,
+                     "security":  24
+                 },
+                 {
+                     "command":  "scripts/test-package.ps1",
+                     "exitCode":  0,
+                     "logSha256":  "803e98af8c8d2e09d85c43db6fab3ef2823cd0514fdeb5db526b3de9fbc63043",
+                     "packageChecks":  37
+                 },
+                 {
+                     "command":  "scripts/package.ps1",
+                     "exitCode":  0,
+                     "logSha256":  "fcdde089f5f8f595b10da105d7b0e8a97f98834aaf0e7c6f70fd4901c4957456"
+                 },
+                 {
+                     "command":  "ZIP contents: wtp-tests.exe",
+                     "exitCode":  0,
+                     "logSha256":  "cc609f59b28cc0ce457a2d76ffed17c4da7af07ce78fd7475f300207eea553f4",
+                     "core":  178
+                 },
+                 {
+                     "command":  "ZIP contents: wtp-ui-tests.exe",
+                     "exitCode":  0,
+                     "logSha256":  "e0defce1b0fa153c460fa8523243a911316ccae2f1550825fd77fdbacaa7d700",
+                     "ui":  261
+                 },
+                 {
+                     "command":  "node scripts/check-site.mjs",
+                     "exitCode":  0,
+                     "siteChecks":  322,
+                     "logSha256":  "cd7bfbfc7d5674b6bf3fa7262af4b159e22e1e4e0b9c416a296cce2980aebe0f"
+                 }
+             ],
+    "verified":  [
+                     "Exact standalone EXE reused by release build",
+                     "Exact ZIP runtime binaries hash-verified, then Core and WPF suites executed against the extracted copies",
+                     "Exact ZIP CLI returned a valid real snapshot; ZIP GUI live smoke passed",
+                     "Tests used isolated registry and owned fixture processes",
+                     "Assets matched pinned SHA-256 manifest"
+                 ],
+    "limits":  [
+                   "Unsigned trial distribution",
+                   "Windows sign-in using a real user startup entry was not performed",
+                   "Browser reputation and vendor verdict are distinct from these functional checks"
+               ]
+}

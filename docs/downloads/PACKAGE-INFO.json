@@ -1,9 +1,9 @@
 {
-    "checkedAtUtc":  "2026-11-21T13:21:42.2652557Z",
+    "checkedAtUtc":  "2026-12-04T16:07:57.0714060Z",
     "archive":  {
                     "name":  "WhatThePort-Windows-x64.zip",
-                    "bytes":  1362439,
-                    "sha256":  "874b340eaf261d8ad4a954eeda21b6e7ee6103f1b8a5b891d8beddffd8bb6839",
+                    "bytes":  1363962,
+                    "sha256":  "b6457f487efb96685f1b1870c80cd49197e0fecc2e0d1a386adf16cd75b5984a",
                     "entryCount":  36
                 },
     "trustedTimestampedSignatures":  false,
@@ -12,24 +12,24 @@
     "binaries":  [
                      {
                          "name":  "WhatThePort.exe",
-                         "version":  "1.1.10",
-                         "sha256":  "cb0e351c1ea6666f33bfae9a060b2321aa0bd3402f511eac92ea3b12f729bd61",
+                         "version":  "1.1.11",
+                         "sha256":  "ce8c539a6b908f586a7241afada4b2a6bdcdd952ab12dcebe1917976a59115a6",
                          "signature":  "NotSigned",
                          "publisher":  null,
                          "timestamped":  false
                      },
                      {
                          "name":  "WhatThePort.Core.dll",
-                         "version":  "1.1.10",
-                         "sha256":  "6f4798d97cfaebe77461def9c1fb3a1bd747fe21b615b6fe65206d0f4d3c1161",
+                         "version":  "1.1.11",
+                         "sha256":  "65600e784206304927c791ef1adfa2a8c0b36c39e056a53f2356d165655a758a",
                          "signature":  "NotSigned",
                          "publisher":  null,
                          "timestamped":  false
                      },
                      {
                          "name":  "wtp.exe",
-                         "version":  "1.1.10",
-                         "sha256":  "446beb5cee6c3b4a340251047b54970f9030756c438d3c91b600337832ec94f3",
+                         "version":  "1.1.11",
+                         "sha256":  "9bf3706cfdbd6ad43d32ed155497873f9240b2f3d9a20ae7f88eae18ab37b6d1",
                          "signature":  "NotSigned",
                          "publisher":  null,
                          "timestamped":  false
@@ -73,8 +73,8 @@
                   },
                   {
                       "name":  "docs/CHANGELOG.md",
-                      "bytes":  9041,
-                      "sha256":  "a2e8d2ba5f52d6477508551b97cf9d300cc0b9c045d2de70beddef7926bbc254"
+                      "bytes":  10120,
+                      "sha256":  "ca97f00b7588d6b76165c53f5a3e88a90334187c6736959383151dbaa0a05d20"
                   },
                   {
                       "name":  "docs/checklist.md",
@@ -83,8 +83,8 @@
                   },
                   {
                       "name":  "docs/download-security.md",
-                      "bytes":  36055,
-                      "sha256":  "26ef6b40ac0bcf984e94fea622a932c6d31c3fb6ac98f6cb61626dfd89109a82"
+                      "bytes":  36947,
+                      "sha256":  "5202366b67053ece0d35e703a265d4ca3137a616321d6591df7e66a7cbf55dfb"
                   },
                   {
                       "name":  "docs/google-download-audit.md",
@@ -98,13 +98,13 @@
                   },
                   {
                       "name":  "docs/publishing.md",
-                      "bytes":  10804,
-                      "sha256":  "cda92435f498fa09ebfd2078dae6adf1415aeacb0640cfe42d16e33b41201d1a"
+                      "bytes":  11256,
+                      "sha256":  "bcafd0eabd987568aaa0dfd6e51885cf9ac25a6dbaf4ff732fa17667a90e58a2"
                   },
                   {
                       "name":  "docs/resource-integrity.md",
-                      "bytes":  4503,
-                      "sha256":  "8d52733a62154eea78c98fc03c26d0831d157079b7301155d007d11cc0c75617"
+                      "bytes":  4621,
+                      "sha256":  "579f85c5eb5782e7f8a2aa33c67aeab76fce95b7058a0c088ba55f57706e43bb"
                   },
                   {
                       "name":  "docs/resource-usage.md",
@@ -118,8 +118,8 @@
                   },
                   {
                       "name":  "docs/usage.md",
-                      "bytes":  16451,
-                      "sha256":  "d43a1bd0e5c11c8592c3924c5ad124184efa2d24b20da0d36c1b3a711b2818b4"
+                      "bytes":  16790,
+                      "sha256":  "40e00db9f2d98308004df7351b48984b7be7668f238e3bfa6fc56ebe68aae4b9"
                   },
                   {
                       "name":  "docs/images/cleanup.png",
@@ -188,8 +188,8 @@
                   },
                   {
                       "name":  "WhatThePort.exe",
-                      "bytes":  147968,
-                      "sha256":  "cb0e351c1ea6666f33bfae9a060b2321aa0bd3402f511eac92ea3b12f729bd61"
+                      "bytes":  148992,
+                      "sha256":  "ce8c539a6b908f586a7241afada4b2a6bdcdd952ab12dcebe1917976a59115a6"
                   },
                   {
                       "name":  "WhatThePort.exe.config",
@@ -199,12 +199,12 @@
                   {
                       "name":  "WhatThePort.Core.dll",
                       "bytes":  68608,
-                      "sha256":  "6f4798d97cfaebe77461def9c1fb3a1bd747fe21b615b6fe65206d0f4d3c1161"
+                      "sha256":  "65600e784206304927c791ef1adfa2a8c0b36c39e056a53f2356d165655a758a"
                   },
                   {
                       "name":  "wtp.exe",
                       "bytes":  8192,
-                      "sha256":  "446beb5cee6c3b4a340251047b54970f9030756c438d3c91b600337832ec94f3"
+                      "sha256":  "9bf3706cfdbd6ad43d32ed155497873f9240b2f3d9a20ae7f88eae18ab37b6d1"
                   },
                   {
                       "name":  "LICENSE",

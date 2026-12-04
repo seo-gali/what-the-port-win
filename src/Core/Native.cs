@@ -30,7 +30,6 @@ namespace WhatThePort {
         [DllImport("kernel32.dll", SetLastError=true)] static extern bool GlobalMemoryStatusEx(ref MemoryStatus status);
         [DllImport("user32.dll")] public static extern bool RegisterHotKey(IntPtr window, int id, uint modifiers, uint key);
         [DllImport("user32.dll")] public static extern bool UnregisterHotKey(IntPtr window, int id);
-        [DllImport("user32.dll")] static extern bool PostMessage(IntPtr window, uint message, IntPtr wparam, IntPtr lparam);
         [DllImport("user32.dll")] public static extern bool DestroyIcon(IntPtr icon);
         [StructLayout(LayoutKind.Sequential, CharSet=CharSet.Unicode)] struct Entry {
             public uint Size, Usage, Pid; public IntPtr Heap; public uint Module, Threads, Parent; public int Priority; public uint Flags;
@@ -181,11 +180,6 @@ namespace WhatThePort {
         static byte[] Read(IntPtr h, IntPtr address, int length) {
             byte[] buffer = new byte[length]; IntPtr read;
             return ReadProcessMemory(h, address, buffer, length, out read) && read.ToInt64() == length ? buffer : null;
-        }
-        public static void SignalExisting() {
-            foreach (var p in Process.GetProcessesByName("WhatThePort")) {
-                using (p) { try { if (p.Id != Process.GetCurrentProcess().Id && p.SessionId == CurrentSession) PostMessage(p.MainWindowHandle, 0x8001, IntPtr.Zero, IntPtr.Zero); } catch { } }
-            }
         }
     }
 }

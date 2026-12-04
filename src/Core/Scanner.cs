@@ -14,13 +14,16 @@ namespace WhatThePort {
         public Snapshot Scan(Settings settings) {
             var output = new Snapshot(); DateTime now=output.At;
             var sockets=Native.Sockets(); var processes=Native.Processes();
+            var children=processes.Values.ToLookup(p=>p.Parent);
+            var connections=new Connections(sockets);
             var listeners = new HashSet<int>(sockets.Where(s => s.State == 2).Select(s => s.Pid));
             var protectedIds=Policy.Ancestors(Process.GetCurrentProcess().Id, processes);
             var sampled=new Dictionary<int, ProcessNode>(); var live = new HashSet<string>();
             foreach (var group in sockets.Where(s => s.State == 2 && s.Port >= 1024).GroupBy(s => s.Pid)) {
                 ProcessNode root;
                 if (!processes.TryGetValue(group.Key, out root) || (!settings.AllListeners && !Runtimes.Contains(root.Name)) || !Native.IsOwned(root.Pid)) continue;
-                var nodes = Policy.Tree(root.Pid, processes, listeners); var measured = new List<ProcessNode>();
+                var nodes = Policy.Tree(root.Pid, processes, children, listeners);
+                var measuredByPid = new Dictionary<int,ProcessNode>();
                 foreach (var node in nodes) {
                     ProcessNode value;
                     if (!sampled.TryGetValue(node.Pid, out value)) {
@@ -35,24 +38,25 @@ namespace WhatThePort {
                             sampled[node.Pid]=value;
                         } catch { continue; }
                     }
-                    measured.Add(value);
+                    measuredByPid.Add(value.Pid,value);
                 }
-                var rootValue=measured.FirstOrDefault(p => p.Pid == root.Pid); if (rootValue == null) continue;
-                measured=Policy.Tree(root.Pid,measured.ToDictionary(p=>p.Pid),listeners);
+                ProcessNode rootValue;
+                if (!measuredByPid.TryGetValue(root.Pid,out rootValue)) continue;
+                var measured=Policy.Tree(root.Pid,measuredByPid,listeners);
                 bool complete=measured.Count==nodes.Count;
                 var ports=group.Select(s => s.Port).Distinct().OrderBy(p => p).ToList();
                 string key=rootValue.Identity;
                 Server oldServer; tracked.TryGetValue(key,out oldServer);
-                bool continuous=complete && oldServer != null && oldServer.ObservationComplete && (now-oldServer.SampledAt).TotalSeconds <= Math.Max(15,settings.ScanSeconds*3);
+                bool continuous=complete && oldServer != null && oldServer.ObservationComplete && Policy.IsFresh(oldServer.SampledAt,now,Math.Max(15,settings.ScanSeconds*3));
                 var server=new Server { Key=key, Port=ports[0], Ports=ports, Address=group.OrderBy(s => s.Address.Contains(":") ? 1 : 0).First().Address, Name=root.Name,
                     Started=rootValue.Started, Observed=continuous ? oldServer.Observed : now, LastActive=continuous ? oldServer.LastActive : now, SampledAt=now,
                     Memory=measured.Sum(p => p.Memory), Cpu=measured.Sum(p => p.Cpu), Processes=measured,
-                    ObservationComplete=complete,HasEstablishedConnections=sockets.Any(socket=>socket.State==5&&measured.Any(p=>p.Pid==socket.Pid)),
+                    ObservationComplete=complete,HasEstablishedConnections=connections.HasEstablished(measured),
                     Protected=Policy.IsProtectedName(root.Name) || protectedIds.Contains(root.Pid),
                     CanForceStop=Policy.IsProtectedName(root.Name) && !Policy.IsCriticalName(root.Name) && !protectedIds.Contains(root.Pid),
                     ProtectionReason=protectedIds.Contains(root.Pid) ? "This app or a parent process. Stopping it could close your working session." : Policy.IsProtectedName(root.Name) ? "Terminal, agent, system, database or container process. Stop it in its own app." : null,
-                    Connections=sockets.Count(s => s.State == 5 && s.Pid == root.Pid && ports.Contains(s.Port)),
-                    History=oldServer == null ? new List<Sample>() : new List<Sample>(oldServer.History) };
+                    Connections=connections.InboundCount(root.Pid,ports),
+                    History=oldServer == null || oldServer.SampledAt > now ? new List<Sample>() : new List<Sample>(oldServer.History) };
                 if(server.CanForceStop)server.ProtectionReason="Excluded from bulk and automatic cleanup. Manual force stop is available.";
                 if (!server.ObservationComplete || server.HasEstablishedConnections || server.Cpu >= 2) server.LastActive=now;
                 ResolveProject(server,root.Pid,now);
@@ -64,7 +68,6 @@ namespace WhatThePort {
             foreach (var pid in previous.Keys.Where(p => !sampled.ContainsKey(p)).ToList()) previous.Remove(pid);
             output.Servers=output.Servers.OrderBy(s => s.Port).ToList();
             var clientSamples=new Dictionary<int,ProcessNode>(sampled);
-            var connections=new Connections(sockets);
             foreach(var server in output.Servers){
                 server.Agent=FindAgent(server.Processes[0],processes,clientSamples,now);
                 foreach(var client in connections.ClientPids(server)){
@@ -124,7 +127,7 @@ namespace WhatThePort {
         static StopResult StopDetailed(Server server,StopNode stop,bool force) {
             var result=new StopResult{Port=server.Port};
             if (force?(!server.Protected||!server.CanForceStop):server.Protected) {result.Errors.Add("This server is protected.");return result;}
-            if ((DateTime.UtcNow-server.SampledAt).TotalSeconds > 30) {result.Errors.Add("Server data is stale. Refresh before stopping.");return result;}
+            if (!Policy.IsFresh(server.SampledAt,DateTime.UtcNow,30)) {result.Errors.Add("Server data is stale. Refresh before stopping.");return result;}
             var nodes=server.Processes.OrderBy(p=>p.Depth).ToList();
             if(nodes.Count==0 || nodes[0].Depth!=0){result.Errors.Add("Server identity unavailable. Refresh before stopping.");return result;}
             if(force?Policy.IsCriticalName(nodes[0].Name):Policy.IsProtectedName(nodes[0].Name)){result.Errors.Add("This server is protected.");return result;}

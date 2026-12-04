@@ -126,13 +126,18 @@ public static class UiTests {
     }
     static void ChartRangeTests(){
         var now=DateTime.UtcNow;
-        var history=new List<WhatThePort.Sample>{new WhatThePort.Sample{At=now.AddSeconds(-6),Memory=67*WhatThePort.Format.MB,Cpu=.1},new WhatThePort.Sample{At=now.AddSeconds(-3),Memory=68*WhatThePort.Format.MB,Cpu=.2},new WhatThePort.Sample{At=now,Memory=67*WhatThePort.Format.MB,Cpu=.1}};
         foreach(bool spark in new[]{false,true})foreach(bool cpu in new[]{false,true}){
-            var chart=new Chart{Samples=history,Spark=spark,Cpu=cpu,Threshold=spark?0:2*WhatThePort.Format.GB};double variation=ChartVariation(chart);
-            Console.WriteLine("INFO "+(spark?"list":"detail")+" "+(cpu?"CPU":"memory")+" painted variation="+variation.ToString("0.000",System.Globalization.CultureInfo.InvariantCulture)+" DIP");
-            Check((spark?"list":"detail")+" "+(cpu?"CPU":"memory")+" shows small measured changes",variation>(spark?5:8));
-            chart.Samples=history.Select(s=>new WhatThePort.Sample{At=s.At,Memory=67*WhatThePort.Format.MB,Cpu=.1}).ToList();variation=ChartVariation(chart);
-            Check((spark?"list":"detail")+" "+(cpu?"CPU":"memory")+" keeps unchanged values flat",Math.Abs(variation)<.01);
+            var chart=new Chart{Spark=spark,Cpu=cpu,Threshold=spark?0:2*WhatThePort.Format.GB};
+            foreach(int baseline in new[]{0,1,67,256})foreach(int change in new[]{0,1,2}){
+                chart.Samples=Enumerable.Range(0,3).Select(i=>new WhatThePort.Sample{
+                    At=now.AddSeconds(3*(i-2)),
+                    Memory=(baseline+(i==1?change:0))*WhatThePort.Format.MB,
+                    Cpu=baseline/10.0+(i==1?change/10.0:0)
+                }).ToList();
+                double variation=ChartVariation(chart);
+                Check((spark?"list":"detail")+" "+(cpu?"CPU":"memory")+" series "+baseline+"+"+change+" has the expected movement",
+                    change==0?Math.Abs(variation)<.01:variation>(spark?5:8));
+            }
         }
         Invoke("Navigate","detail");var server=((WhatThePort.Snapshot)Field("current")).Servers.First();
         var previous=All(Body()).OfType<Chart>().First().Samples.Count;var sample=new WhatThePort.Sample{At=server.History.Last().At.AddSeconds(3),Memory=server.Memory+WhatThePort.Format.MB,Cpu=.2};

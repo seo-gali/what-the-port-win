@@ -1,0 +1,123 @@
+{
+    "releaseVersion":  "1.1.11",
+    "recordedAtUtc":  "2026-12-04T16:07:55.8390762Z",
+    "status":  "DetectionsReported",
+    "authenticode":  "NotSigned",
+    "iobitRescanPerformed":  true,
+    "virusTotalAnalysisPerformed":  true,
+    "manufacturerVerdictObtained":  false,
+    "iobit":  {
+                  "programVersion":  "14.0.0.1766",
+                  "engineVersion":  "14.0.0.1744",
+                  "databaseVersion":  2650,
+                  "scanMode":  "Right Scan",
+                  "scannedAtUtc":  "2026-12-04T16:03:01Z",
+                  "objectsScanned":  72,
+                  "detections":  0,
+                  "reportSha256":  "c8efceee5536e29d5bb6fa7be7192a39507f86cbdd8d0e3b6d988cf02305356c"
+              },
+    "files":  [
+                  {
+                      "name":  "WhatThePort.exe",
+                      "sha256":  "66e3d684b8885c602280679862eab1ec756360eb7850ff31276f3075d7e52009",
+                      "bytes":  763392,
+                      "virusTotal":  {
+                                         "detections":  3,
+                                         "engines":  69,
+                                         "reportURL":  "https://www.virustotal.com/gui/file/66e3d684b8885c602280679862eab1ec756360eb7850ff31276f3075d7e52009/detection",
+                                         "detectedVendors":  [
+                                                                 {
+                                                                     "vendor":  "CrowdStrike Falcon",
+                                                                     "result":  "Win/malicious_confidence_60% (D)"
+                                                                 },
+                                                                 {
+                                                                     "vendor":  "SecureAge",
+                                                                     "result":  "Malicious"
+                                                                 },
+                                                                 {
+                                                                     "vendor":  "Trapmine",
+                                                                     "result":  "Suspicious.low.ml.score"
+                                                                 }
+                                                             ],
+                                         "observedAtUtc":  "2026-12-04T16:07:55.8390762Z"
+                                     }
+                  },
+                  {
+                      "name":  "WhatThePort-Windows-x64.zip",
+                      "sha256":  "b6457f487efb96685f1b1870c80cd49197e0fecc2e0d1a386adf16cd75b5984a",
+                      "bytes":  1363962,
+                      "virusTotal":  {
+                                         "detections":  1,
+                                         "engines":  46,
+                                         "reportURL":  "https://www.virustotal.com/gui/file/b6457f487efb96685f1b1870c80cd49197e0fecc2e0d1a386adf16cd75b5984a/detection",
+                                         "detectedVendors":  [
+                                                                 {
+                                                                     "vendor":  "Bkav Pro",
+                                                                     "result":  "W32.Malware.3511D54D"
+                                                                 }
+                                                             ],
+                                         "observedAtUtc":  "2026-12-04T16:07:55.8390762Z"
+                                     }
+                  },
+                  {
+                      "name":  "zip/WhatThePort.exe",
+                      "sha256":  "ce8c539a6b908f586a7241afada4b2a6bdcdd952ab12dcebe1917976a59115a6",
+                      "bytes":  148992,
+                      "virusTotal":  {
+                                         "detections":  1,
+                                         "engines":  69,
+                                         "reportURL":  "https://www.virustotal.com/gui/file/ce8c539a6b908f586a7241afada4b2a6bdcdd952ab12dcebe1917976a59115a6/detection",
+                                         "detectedVendors":  [
+                                                                 {
+                                                                     "vendor":  "SecureAge",
+                                                                     "result":  "Malicious"
+                                                                 }
+                                                             ],
+                                         "observedAtUtc":  "2026-12-04T16:07:55.8390762Z"
+                                     }
+                  },
+                  {
+                      "name":  "zip/WhatThePort.Core.dll",
+                      "sha256":  "65600e784206304927c791ef1adfa2a8c0b36c39e056a53f2356d165655a758a",
+                      "bytes":  68608,
+                      "virusTotal":  {
+                                         "detections":  1,
+                                         "engines":  67,
+                                         "reportURL":  "https://www.virustotal.com/gui/file/65600e784206304927c791ef1adfa2a8c0b36c39e056a53f2356d165655a758a/detection",
+                                         "detectedVendors":  [
+                                                                 {
+                                                                     "vendor":  "Cynet",
+                                                                     "result":  "Malicious (score: 100)"
+                                                                 }
+                                                             ],
+                                         "observedAtUtc":  "2026-12-04T16:07:55.8390762Z"
+                                     }
+                  },
+                  {
+                      "name":  "zip/wtp.exe",
+                      "sha256":  "9bf3706cfdbd6ad43d32ed155497873f9240b2f3d9a20ae7f88eae18ab37b6d1",
+                      "bytes":  8192,
+                      "virusTotal":  {
+                                         "detections":  3,
+                                         "engines":  48,
+                                         "reportURL":  "https://www.virustotal.com/gui/file/9bf3706cfdbd6ad43d32ed155497873f9240b2f3d9a20ae7f88eae18ab37b6d1/detection",
+                                         "detectedVendors":  [
+                                                                 {
+                                                                     "vendor":  "Bkav Pro",
+                                                                     "result":  "W32.Malware.3511D54D"
+                                                                 },
+                                                                 {
+                                                                     "vendor":  "SecureAge",
+                                                                     "result":  "Malicious"
+                                                                 },
+                                                                 {
+                                                                     "vendor":  "Trapmine",
+                                                                     "result":  "Suspicious.low.ml.score"
+                                                                 }
+                                                             ],
+                                         "observedAtUtc":  "2026-12-04T16:07:55.8390762Z"
+                                     }
+                  }
+              ],
+    "limits":  "VirusTotal public UI counts are observations at the recorded time and may change. The IObit result is for a manual scan of these five exact files. Vendor verdict and browser reputation have not been confirmed."
+}

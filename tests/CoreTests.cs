@@ -19,7 +19,7 @@ public static class CoreTests {
         if(args.Length>0&&args[0]=="--client-fixture")return ClientFixture(Int32.Parse(args[1]));
         if(args.Length>0&&args[0]=="--store-writer")return StoreWriter(args);
         temp=Path.Combine(Path.GetTempPath(),"wtp-tests-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(temp);
-        try{ResourceTests();Units();ConnectionTests();StartupTests();StorageRegressions();SecurityLogTests();ConcurrentLinks();Integration();ChildConnectionIntegration();ForceIntegration();}catch(Exception e){failed++;Console.WriteLine("FAIL unexpected: "+e);}
+        try{ResourceTests();Units();TreeProperties();ConnectionTests();CleanupProperties();StartupTests();StorageRegressions();SecurityLogTests();ConcurrentLinks();Integration();ChildConnectionIntegration();ForceIntegration();}catch(Exception e){failed++;Console.WriteLine("FAIL unexpected: "+e);}
         finally{if(Directory.Exists(temp))Directory.Delete(temp,true);}
         Console.WriteLine("\n"+passed+" passed, "+failed+" failed");return failed==0?0:1;
     }
@@ -92,17 +92,111 @@ public static class CoreTests {
         for(int i=0;i<4;i++){var legacy=new Settings{PanelSize=i};legacy.Validate();Check("legacy panel size migrates: "+i,legacy.PanelWidth==new double[]{344,440,500,560}[i]&&legacy.PanelHeight==new double[]{460,594,660,720}[i]&&!legacy.PanelSize.HasValue&&!legacy.FontScale.HasValue);}
     }
     static void ConnectionTests(){
-        var server=new Server{Ports=new List<int>{8000},Processes=new List<ProcessNode>{new ProcessNode{Pid=10}}};
-        var rows=new List<SocketRow>{
-            new SocketRow{Pid=10,State=5,Address="127.0.0.1",Port=8000,RemoteAddress="127.0.0.1",RemotePort=52000},
-            new SocketRow{Pid=20,State=5,Address="127.0.0.1",Port=52000,RemoteAddress="127.0.0.1",RemotePort=8000},
-            new SocketRow{Pid=21,State=5,Address="127.0.0.2",Port=52000,RemoteAddress="127.0.0.1",RemotePort=8000},
-            new SocketRow{Pid=22,State=2,Address="127.0.0.1",Port=52000,RemoteAddress="127.0.0.1",RemotePort=8000}};
-        var clients=new Connections(rows).ClientPids(server);Check("client attribution matches both reversed endpoints and established state",clients.Count==1&&clients[20]==1);
-        rows[1].Address="::ffff:127.0.0.1";Check("mapped IPv6 endpoint matches IPv4",new Connections(rows).ClientPids(server).ContainsKey(20));
-        rows[0].Address=rows[0].RemoteAddress=rows[1].Address=rows[1].RemoteAddress="::1";Check("IPv6 peers correlate",new Connections(rows).ClientPids(server).ContainsKey(20));
-        rows[0].Address="fe80::1%3";rows[0].RemoteAddress="fe80::2%3";rows[1].Address="fe80::2%4";rows[1].RemoteAddress="fe80::1%3";Check("different IPv6 scopes cannot identify a caller",new Connections(rows).ClientPids(server).Count==0);
-        Check("unknown process tree gives no attribution",new Connections(rows).ClientPids(new Server()).Count==0);
+        string[,] addresses={
+            {"127.0.0.1","127.0.0.2","127.0.0.2","127.0.0.3"},
+            {"127.0.0.1","127.0.0.2","::ffff:127.0.0.2","::ffff:127.0.0.3"},
+            {"::1","::1","::1","::2"},
+            {"fe80::1%3","fe80::2%3","fe80::2%3","fe80::2%4"}
+        };
+        int failure=-1;
+        for(int family=0;family<addresses.GetLength(0)&&failure<0;family++){
+            for(int mask=0;mask<256;mask++){
+                int root=(mask&1)==0?10:11;
+                int inboundPort=(mask&2)==0?8000:8001;
+                int inboundState=(mask&4)==0?5:2, outboundState=(mask&8)==0?5:2;
+                int outboundPort=(mask&16)==0?52000:52001;
+                int selectedPort=(mask&32)==0?8000:8001;
+                string clientAddress=addresses[family,(mask&64)==0?2:3];
+                var inbound=new SocketRow{Pid=root,State=inboundState,Address=addresses[family,0],Port=inboundPort,RemoteAddress=addresses[family,1],RemotePort=52000};
+                var outbound=new SocketRow{Pid=20,State=outboundState,Address=clientAddress,Port=outboundPort,RemoteAddress=addresses[family,0],RemotePort=(mask&128)==0?inboundPort:9000};
+                var rows=new[]{inbound,outbound,outbound,inbound};
+                var server=new Server{Ports=new List<int>{65535,selectedPort,selectedPort}};
+                var connections=new Connections(rows);
+                bool empty=connections.ClientPids(server).Count==0;
+                server.Processes.Add(new ProcessNode{Pid=10});
+                var clients=connections.ClientPids(server);
+                const int mismatchedEndpointOrState=1|4|8|16|64|128;
+                bool valid=(mask&mismatchedEndpointOrState)==0&&selectedPort==inboundPort;
+                if(!empty||!(valid?clients.Count==1&&clients.ContainsKey(20)&&clients[20]==2:clients.Count==0)){
+                    failure=256*family+mask;
+                    break;
+                }
+            }
+        }
+        Check("TCP attribution across 1,024 combinations; first failing case "+failure,failure<0);
+    }
+    static void TreeProperties(){
+        var time=new DateTime(2026,1,1,0,0,0,DateTimeKind.Utc);
+        int failure=-1;
+        for(int graph=0;graph<625&&failure<0;graph++){
+            var all=new Dictionary<int,ProcessNode>();
+            int parents=graph;
+            for(int pid=4;pid>=1;pid--){
+                all.Add(pid,new ProcessNode{Pid=pid,Parent=parents%5,Name=(graph+pid)%7==0?"redis-server":"node",Started=time.AddSeconds((graph>>pid)&3)});
+                parents/=5;
+            }
+            for(int mask=0;mask<16;mask++){
+                var listeners=new HashSet<int>(all.Keys.Where(pid=>(mask&(1<<(pid-1)))!=0));
+                var paths=new Dictionary<int,string>();
+                foreach(var node in all.Values){
+                    var cursor=node;string path="";
+                    while(cursor.Pid!=1&&path.Length<all.Count){
+                        ProcessNode parent;
+                        if(listeners.Contains(cursor.Pid)||cursor.Name=="redis-server"||!all.TryGetValue(cursor.Parent,out parent)||cursor.Started<parent.Started)break;
+                        path=(5-cursor.Pid)+path;
+                        cursor=parent;
+                    }
+                    if(cursor.Pid==1)paths.Add(node.Pid,path);
+                }
+                var expected=paths.OrderBy(pair=>pair.Value,StringComparer.Ordinal).Select(pair=>pair.Key+":"+pair.Value.Length);
+                var actual=Policy.Tree(1,all,listeners).Select(node=>node.Pid+":"+node.Depth);
+                if(!actual.SequenceEqual(expected)){
+                    failure=16*graph+mask;
+                    break;
+                }
+            }
+        }
+        Check("tree membership, depth and order across 10,000 snapshots; first failing case "+failure,failure<0);
+        var chain=Enumerable.Range(1,70).ToDictionary(pid=>pid,pid=>new ProcessNode{Pid=pid,Parent=pid-1,Name="node"});
+        Check("tree includes depth 64 and excludes deeper nodes",Policy.Tree(1,chain,new HashSet<int>()).Select(p=>p.Depth).SequenceEqual(Enumerable.Range(0,65)));
+    }
+    static void CleanupProperties(){
+        var now=DateTime.UtcNow;
+        int failure=-1;
+        foreach(int scanSeconds in new[]{1,5,30}){
+            var settings=new Settings{ScanSeconds=scanSeconds};
+            int limit=Math.Max(15,scanSeconds*3);
+            for(int mask=0;mask<256&&failure<0;mask++){
+                foreach(int age in new[]{-1,0,1,limit,limit+1}){
+                    var server=Idle(now);
+                    server.ObservationComplete=(mask&1)==0;
+                    server.HasEstablishedConnections=(mask&2)!=0;
+                    server.Protected=(mask&4)!=0;
+                    server.Warning=(mask&8)==0?null:"warning";
+                    server.Connections=(mask&16)==0?0:1;
+                    server.Cpu=(mask&32)==0?1.99:2;
+                    server.Observed=now.AddHours(-4).AddTicks((mask&64)==0?0:1);
+                    server.LastActive=now.AddHours(-4).AddTicks((mask&128)==0?0:1);
+                    server.SampledAt=now.AddSeconds(-age);
+                    if(Policy.CleanupCandidate(server,settings,now)!=(mask==0&&age>=0&&age<=limit)){
+                        failure=scanSeconds*10000+mask*100+age+1;
+                        break;
+                    }
+                }
+            }
+        }
+        Check("cleanup eligibility across 3,840 input combinations; first failing case "+failure,failure<0);
+        var future=Idle(now.AddMinutes(1));
+        future.Processes.Add(new ProcessNode{Pid=10,Name="node"});
+        ProcessControl.StopNode unexpected=delegate(ProcessNode node,out string error){error=null;throw new InvalidOperationException("Future scan passed the stop gate.");};
+        foreach(bool force in new[]{false,true}){
+            future.Protected=future.CanForceStop=force;
+            future.Processes[0].Name=force?"redis-server":"node";
+            bool rejected;
+            try{rejected=(force?ProcessControl.ForceStopDetailed(future,unexpected):ProcessControl.StopDetailed(future,unexpected)).Errors.Count==1;}
+            catch(InvalidOperationException){rejected=false;}
+            Check((force?"forced":"normal")+" stop rejects a future scan",rejected);
+        }
     }
     static void ThrowsIo(string name,Action action){try{action();Check(name,false);}catch(IOException){Check(name,true);}}
     static void Throws(string name,Action action){try{action();Check(name,false);}catch(ArgumentException){Check(name,true);}}
@@ -116,20 +210,16 @@ public static class CoreTests {
         Check("automatic cleanup defaults to Off",settings.Cleanup=="Off");
         foreach(var name in new[]{"postgres","redis-server.exe","mongod","mysqld","sqlservr","powershell","codex","claude","wtp"})Check("protected: "+name,Policy.IsProtectedName(name));
         Check("development runtime can be stopped",!Policy.IsProtectedName("node"));
-        foreach(var name in new[]{"wmux.exe","cagent.exe","docker.exe","dockerd","com.docker.backend.exe","boiler-ops-agent"})Check("infrastructure is protected: "+name,Policy.IsProtectedName(name));
+        string[] infrastructure={"wmux","cagent","docker","dockerd","docker desktop","com.docker.backend","com.docker.proxy","containerd","boiler-ops-agent"};
+        var variants=from name in infrastructure from suffix in new[]{"",".exe",".EXE"} from casing in new[]{name,name.ToUpperInvariant()} select casing+suffix;
+        var unprotected=variants.Where(name=>!Policy.IsProtectedName(name)||Policy.IsCriticalName(name)).ToArray();
+        Check("infrastructure protection survives casing and executable suffix; mismatches "+String.Join(", ",unprotected),unprotected.Length==0);
         var all=new Dictionary<int,ProcessNode>{{1,new ProcessNode{Pid=1,Name="powershell"}},{2,new ProcessNode{Pid=2,Parent=1,Name="node"}},{3,new ProcessNode{Pid=3,Parent=2,Name="worker"}},{4,new ProcessNode{Pid=4,Parent=2,Name="python"}},{5,new ProcessNode{Pid=5,Parent=4,Name="worker"}},{6,new ProcessNode{Pid=6,Parent=2,Name="postgres"}}};
         var tree=Policy.Tree(2,all,new HashSet<int>{2,4});
         Check("tree excludes shell, separate listener and protected database",tree.Select(p=>p.Pid).SequenceEqual(new[]{2,3}));
         Check("ancestor cycle terminates",Policy.Ancestors(2,all).SetEquals(new[]{1,2}));
         all[1].Parent=2;Check("cyclic snapshots are bounded",Policy.Ancestors(2,all).Count==2);
         Check("matching PID start accepted",Native.SameStart(now,now));Check("PID reuse rejected",!Native.SameStart(now,now.AddMilliseconds(1)));
-        var idle=Idle(now);Check("observed idle server eligible",Policy.CleanupCandidate(idle,settings,now));
-        idle.Protected=true;Check("protected idle excluded",!Policy.CleanupCandidate(idle,settings,now));idle.Protected=false;
-        idle.Warning="High memory";Check("warning server excluded",!Policy.CleanupCandidate(idle,settings,now));idle.Warning=null;
-        idle.Connections=1;Check("connected server excluded",!Policy.CleanupCandidate(idle,settings,now));idle.Connections=0;
-        idle.Cpu=2;Check("active CPU excluded",!Policy.CleanupCandidate(idle,settings,now));idle.Cpu=0;
-        idle.Observed=now;Check("old process newly observed is not idle",!Policy.CleanupCandidate(idle,settings,now));idle.Observed=now.AddHours(-5);
-        idle.SampledAt=now.AddMinutes(-1);Check("stale sample excludes automatic stop",!Policy.CleanupCandidate(idle,settings,now));
         var high=new Server{Memory=3*Format.GB,SampledAt=now};Check("absolute memory warning",Policy.Warning(high,settings).StartsWith("High memory"));
         high.Memory=900*Format.MB;high.History.Add(new Sample{At=now.AddMinutes(-3),Memory=200*Format.MB});high.History.Add(new Sample{At=now,Memory=high.Memory});Check("growth warning",Policy.Warning(high,settings).StartsWith("+700 MB"));
         high.History[0].At=now.AddSeconds(-20);Check("no growth warning from brief startup",Policy.Warning(high,settings)==null);
@@ -150,11 +240,18 @@ public static class CoreTests {
         settings.PanelLeft=-1500;settings.PanelBottom=920;store.SaveSettings(settings);var positioned=store.LoadSettings();Check("panel position persists across restart with negative monitor origin",positioned.PanelLeft==-1500&&positioned.PanelBottom==920);
         settings.PanelLeft=null;settings.PanelBottom=null;store.SaveSettings(settings);Check("panel position reset persists",!store.LoadSettings().PanelLeft.HasValue&&!store.LoadSettings().PanelBottom.HasValue);
         settings.Cleanup="Ask";store.SaveSettings(settings);Check("atomic settings replacement",store.LoadSettings().Cleanup=="Ask");
-        File.WriteAllText(Path.Combine(temp,"settings.json"),"{bad");Check("corrupt settings use safe defaults",store.LoadSettings().Cleanup=="Off"&&store.LastError!=null);
-        ThrowsIo("automatic settings save refuses to replace damaged input",()=>store.SaveSettings(new Settings()));
-        Check("damaged settings survive automatic save",File.ReadAllText(Path.Combine(temp,"settings.json"))=="{bad");
-        store.SaveSettings(settings,repair:true);
-        Check("explicit repair saves settings and keeps original bytes",store.LoadSettings().Cleanup==settings.Cleanup&&File.ReadAllText(Directory.GetFiles(temp,"settings.json.recovery-*.bak").Single())=="{bad");
+        int invalidSample=0;
+        foreach(string damaged in new[]{"{bad","{","{\"Language\":\"xx\"}","{\"ScanSeconds\":0}"}){
+            var damagedStore=new Store(Path.Combine(temp,"damaged-settings-"+invalidSample++));
+            Directory.CreateDirectory(damagedStore.Root);
+            string settingsFile=Path.Combine(damagedStore.Root,"settings.json");
+            File.WriteAllText(settingsFile,damaged);
+            Check("unreadable or invalid settings use safe defaults",damagedStore.LoadSettings().Cleanup=="Off"&&damagedStore.LastError!=null);
+            ThrowsIo("automatic settings save refuses to replace damaged input",()=>damagedStore.SaveSettings(settings));
+            Check("damaged settings survive automatic save",File.ReadAllText(settingsFile)==damaged);
+            damagedStore.SaveSettings(settings,repair:true);
+            Check("explicit repair saves settings and keeps original bytes",damagedStore.LoadSettings().Cleanup==settings.Cleanup&&File.ReadAllText(Directory.GetFiles(damagedStore.Root,"settings.json.recovery-*.bak").Single())==damaged);
+        }
         settings.IdleHours=Double.NaN;Throws("NaN threshold rejected",()=>settings.Validate());settings.IdleHours=4;settings.ScanSeconds=0;Throws("invalid sampling interval rejected",()=>settings.Validate());
         store.SaveLink(link);Check("project link round-trip",store.LinkFor(new Server{Port=3000,Folder=temp}).Session=="abc-123");
         Check("port reuse cannot inherit another project session",store.LinkFor(new Server{Port=3000,Folder=temp+"-different"})==null);
