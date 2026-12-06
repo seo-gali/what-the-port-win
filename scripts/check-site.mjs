@@ -6,7 +6,10 @@ import {loadIntegrity} from './verify-resources.mjs';
 const project = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 loadIntegrity(project).verify();
 // Reproduce GitHub project Pages, including nested 404 URLs.
-const base='http://127.0.0.1:4173/what-the-port-win';
+const origin = `http://127.0.0.1:${process.argv[2] || 4173}`;
+const base = origin + '/what-the-port-win';
+const output = process.argv[3] || path.join(project, 'artifacts');
+const screenshots = path.join(output, 'site-screenshots');
 const secretReport=JSON.parse(execFileSync(process.execPath,[path.join(project,'scripts/check-secrets.mjs')],{cwd:project,windowsHide:true,encoding:'utf8',maxBuffer:1024*1024}));
 await fs.mkdir(path.join(project,'artifacts'),{recursive:true});
 const profile=await fs.mkdtemp(path.join(project,'artifacts/site-browser-qa-'));
@@ -23,7 +26,7 @@ function call(method,params={}){return new Promise((resolve,reject)=>{const id=+
 async function evaluate(expression){const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw new Error(JSON.stringify(r.exceptionDetails));return r.result.value;}
 async function navigate(route,width,height){await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<=430});await call('Emulation.setTouchEmulationEnabled',{enabled:width<=430});await call('Page.navigate',{url:base+route});for(let i=0;i<30;i++){await new Promise(r=>setTimeout(r,100));if(await evaluate('document.readyState === "complete" && !!document.querySelector("main")'))break;}await evaluate('window.resourcesReady ?? true');await evaluate('document.fonts.ready');await evaluate('Promise.all([...document.images].filter(i=>i.hasAttribute("src")).map(i=>{i.loading="eager";return i.decode().catch(()=>{});})).then(()=>true)');}
 async function key(key,code,vk){await call('Input.dispatchKeyEvent',{type:'keyDown',key,code,windowsVirtualKeyCode:vk,text:key==='Enter'?'\r':undefined});await call('Input.dispatchKeyEvent',{type:'keyUp',key,code,windowsVirtualKeyCode:vk});}
-async function captureViewport(name){const screenshot=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});await fs.mkdir(path.join(project,'artifacts/site-screenshots'),{recursive:true});await fs.writeFile(path.join(project,'artifacts/site-screenshots',name+'.png'),Buffer.from(screenshot.data,'base64'));}
+async function captureViewport(name){const screenshot=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});await fs.mkdir(screenshots,{recursive:true});await fs.writeFile(path.join(screenshots,name+'.png'),Buffer.from(screenshot.data,'base64'));}
 async function downloadedFile(selector,filename){
  const folder=path.join(profile,'downloads');await fs.mkdir(folder,{recursive:true});
  await call('Page.setDownloadBehavior',{behavior:'allow',downloadPath:folder});
@@ -79,9 +82,9 @@ for(const width of [1440,1024,768,430,390,360,320])for(const route of ['/','/gui
   if(width===1440||width===390){
     const layout=await call('Page.getLayoutMetrics');
     const screenshot=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:{x:0,y:0,width,height:layout.cssContentSize.height,scale:1}});
-    await fs.mkdir(path.join(project,'artifacts/site-screenshots'),{recursive:true});
+    await fs.mkdir(screenshots,{recursive:true});
     const page=route==='/'?'home':route.includes('missing')?'404':path.basename(route,'.html');
-    await fs.writeFile(path.join(project,'artifacts/site-screenshots',`${page}-${width}.png`),Buffer.from(screenshot.data,'base64'));
+    await fs.writeFile(path.join(screenshots,`${page}-${width}.png`),Buffer.from(screenshot.data,'base64'));
     await captureViewport(`${page}-${width}-top`);
   }
 }
@@ -259,8 +262,8 @@ for(const file of (await fs.readdir(path.join(project,'docs'))).filter(file=>/^g
  check('Google ownership file remains exact '+file,verification.ok&&(await verification.text()).trim()==='google-site-verification: '+file);
 }
 check('Pages .nojekyll marker exists',(await fetch(base+'/.nojekyll')).ok);
-check('local root remains previewable',(await fetch('http://127.0.0.1:4173/')).ok);
-await fs.writeFile(path.join(project,'artifacts/site-checks.json'),JSON.stringify({passed,results},null,2));
+check('local root remains previewable',(await fetch(origin+'/')).ok);
+await fs.writeFile(path.join(output,'site-checks.json'),JSON.stringify({passed,results},null,2));
 console.log(`${passed} site checks passed`);
 }finally{socket.close();try{await fetch(devtools+'/json/close/'+target.id);}finally{
   browser.kill();

@@ -9,7 +9,7 @@ integrity.verify();
 const prefix = '/what-the-port-win';
 const port = Number(process.argv[2] || 4173);
 const types = {'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.ttf':'font/ttf','.txt':'text/plain; charset=utf-8','.zip':'application/zip','.exe':'application/octet-stream','.json':'application/json; charset=utf-8','.xml':'application/xml; charset=utf-8'};
-http.createServer((req,res) => {
+const server = http.createServer((req,res) => {
   const headers = {'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",'Cache-Control':'no-cache'};
   if (req.method !== 'GET' && req.method !== 'HEAD') {res.writeHead(405, {...headers,Allow:'GET, HEAD'});res.end();return;}
   let requested;
@@ -31,4 +31,5 @@ http.createServer((req,res) => {
   if (req.method === 'HEAD') {res.end();return;}
   if(verified){res.end(verified);return;}
   const stream=fs.createReadStream(file);stream.on('error',()=>res.destroy());stream.pipe(res);
-}).listen(port,'127.0.0.1',()=>console.log(`Local: http://127.0.0.1:${port}`));
+});
+server.listen(port,'127.0.0.1',()=>console.log(`Local: http://127.0.0.1:${server.address().port}`));

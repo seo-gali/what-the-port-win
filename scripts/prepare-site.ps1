@@ -1,15 +1,18 @@
-﻿param([switch]$AllowUnsigned, [string]$AntivirusRecord)
+﻿param([switch]$AllowUnsigned, [string]$AntivirusRecord, [string]$StandalonePath, [string]$PackagePath)
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 & (Join-Path $PSScriptRoot 'verify-resources.ps1') -RootDirectory $projectRoot
 $siteRoot = Join-Path $projectRoot 'docs'
-$package = Join-Path $projectRoot 'artifacts\WhatThePort-Windows-x64.zip'
+$package = if ($PackagePath) { $PackagePath } else { Join-Path $projectRoot 'artifacts\WhatThePort-Windows-x64.zip' }
 if (-not (Test-Path -LiteralPath $package)) { throw 'Run scripts/package.ps1 before preparing the download site.' }
 # Validate before changing any public site files.
 $report = Join-Path $projectRoot 'artifacts\package-verification.json'
 & (Join-Path $PSScriptRoot 'verify-package.ps1') -PackagePath $package -ReportPath $report -RequireSignature:(-not $AllowUnsigned)
-& (Join-Path $PSScriptRoot 'build-single-file.ps1')
-$standalone = Join-Path $projectRoot 'artifacts\single-file\WhatThePort.exe'
+$standalone = $StandalonePath
+if (-not $standalone) {
+    & (Join-Path $PSScriptRoot 'build-single-file.ps1')
+    $standalone = Join-Path $projectRoot 'artifacts\single-file\WhatThePort.exe'
+}
 $standaloneReport = Join-Path $projectRoot 'artifacts\single-file-verification.json'
 $signatureArg = @()
 if (-not $AllowUnsigned) { $signatureArg = @('-RequireSignature') }
@@ -45,7 +48,7 @@ foreach ($folder in @('assets\images','assets\fonts','downloads')) { New-Item -I
 Copy-Item -Path (Join-Path $projectRoot 'docs\images\*.png') -Destination (Join-Path $siteRoot 'assets\images') -Force
 foreach ($font in @('Geist-Regular.ttf','Geist-Medium.ttf','OFL.txt')) { Copy-Item -LiteralPath (Join-Path $projectRoot ('assets\fonts\' + $font)) -Destination (Join-Path $siteRoot 'assets\fonts') -Force }
 Copy-Item -LiteralPath (Join-Path $projectRoot 'LICENSE') -Destination (Join-Path $siteRoot 'LICENSE.txt') -Force
-Copy-Item -LiteralPath $package -Destination (Join-Path $siteRoot 'downloads') -Force
+Copy-Item -LiteralPath $package -Destination (Join-Path $siteRoot 'downloads\WhatThePort-Windows-x64.zip') -Force
 Copy-Item -LiteralPath $report -Destination (Join-Path $siteRoot 'downloads\PACKAGE-INFO.json') -Force
 Copy-Item -LiteralPath $standalone -Destination (Join-Path $siteRoot 'downloads\WhatThePort.exe') -Force
 Copy-Item -LiteralPath $standaloneReport -Destination (Join-Path $siteRoot 'downloads\EXE-INFO.json') -Force
