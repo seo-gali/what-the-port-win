@@ -4,34 +4,62 @@
   <sys:Double x:Key="ControlHitSize">30</sys:Double>
   <sys:Double x:Key="ButtonMinHeight">32</sys:Double>
   <sys:Double x:Key="InputMinHeight">34</sys:Double>
-  <SolidColorBrush x:Key="Muted" Color="#A4A6AF"/>
+  <Style TargetType="Slider">
+   <Setter Property="IsMoveToPointEnabled" Value="True"/>
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Slider">
+    <Border x:Name="Focus" BorderBrush="Transparent" CornerRadius="7" BorderThickness="1" Background="Transparent" Padding="3,0">
+     <Track x:Name="PART_Track" Height="24">
+      <Track.DecreaseRepeatButton>
+       <RepeatButton Command="Slider.DecreaseLarge" Focusable="False">
+        <RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Border Height="4" CornerRadius="2" Background="#89DED3"/></ControlTemplate></RepeatButton.Template>
+       </RepeatButton>
+      </Track.DecreaseRepeatButton>
+      <Track.Thumb><Thumb Width="16" Height="16"><Thumb.Template><ControlTemplate TargetType="Thumb">
+       <Ellipse Fill="#F3FAFF" Stroke="#89DED3" StrokeThickness="2"/>
+      </ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+      <Track.IncreaseRepeatButton>
+       <RepeatButton Command="Slider.IncreaseLarge" Focusable="False">
+        <RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Border Height="4" CornerRadius="2" Background="#405362"/></ControlTemplate></RepeatButton.Template>
+       </RepeatButton>
+      </Track.IncreaseRepeatButton>
+     </Track>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Focus" Property="BorderBrush" Value="#89DED3"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
   <Style x:Key="Switch" TargetType="ToggleButton">
    <Setter Property="AutomationProperties.AutomationId" Value="{Binding Tag, RelativeSource={RelativeSource Self}, TargetNullValue={x:Static sys:String.Empty}}"/>
    <Setter Property="MinHeight" Value="{DynamicResource ControlHitSize}"/>
    <Setter Property="Width" Value="44"/><Setter Property="Height" Value="30"/><Setter Property="Cursor" Value="Hand"/>
    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ToggleButton">
-    <Grid Background="Transparent"><Border x:Name="Track" Height="22" CornerRadius="11" Background="#454852" BorderBrush="#858995" BorderThickness="1"/>
+    <Grid Background="Transparent"><Border x:Name="Track" Height="21" CornerRadius="11" Background="#454852" BorderBrush="#858995" BorderThickness="1"/>
      <Ellipse x:Name="Thumb" Width="16" Height="16" Fill="#F5F5F7" HorizontalAlignment="Left" Margin="4,0"/>
     </Grid>
     <ControlTemplate.Triggers>
-     <Trigger Property="IsChecked" Value="True"><Setter TargetName="Track" Property="Background" Value="#3C7278"/><Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/></Trigger>
+     <Trigger Property="IsChecked" Value="True"><Setter TargetName="Track" Property="Background" Value="#277C74"/><Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/></Trigger>
      <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Track" Property="BorderBrush" Value="#7DDBE0"/><Setter TargetName="Track" Property="BorderThickness" Value="2"/></Trigger>
     </ControlTemplate.Triggers>
    </ControlTemplate></Setter.Value></Setter>
   </Style>
   <Style TargetType="Button">
+   <Setter Property="ToolTipService.InitialShowDelay" Value="800"/>
    <Setter Property="AutomationProperties.AutomationId" Value="{Binding Tag, RelativeSource={RelativeSource Self}, TargetNullValue={x:Static sys:String.Empty}}"/>
-   <Setter Property="Foreground" Value="#F5F5F7"/><Setter Property="Background" Value="#2D3039"/>
+   <Setter Property="Foreground" Value="#F5F5F7"/><Setter Property="Background" Value="#263644"/>
    <Setter Property="BorderBrush" Value="Transparent"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Padding" Value="12,7"/>
    <Setter Property="Cursor" Value="Hand"/><Setter Property="MinHeight" Value="{DynamicResource ButtonMinHeight}"/>
    <Setter Property="HorizontalContentAlignment" Value="Center"/>
    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
     <Grid><Border x:Name="ButtonBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="7" Padding="{TemplateBinding Padding}">
      <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
-    </Border><Border x:Name="ButtonFocus" BorderBrush="Transparent" BorderThickness="2" CornerRadius="7" IsHitTestVisible="False"/></Grid>
+    </Border>
+    <Border x:Name="Hover" Background="Transparent" IsHitTestVisible="False" CornerRadius="7"/>
+    <Border x:Name="ButtonFocus" BorderBrush="Transparent" BorderThickness="2" CornerRadius="7" IsHitTestVisible="False"/></Grid>
     <ControlTemplate.Triggers>
-     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ButtonBorder" Property="Opacity" Value="0.76"/></Trigger>
-     <Trigger Property="IsPressed" Value="True"><Setter TargetName="ButtonBorder" Property="Opacity" Value="0.55"/></Trigger>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Hover" Property="Background" Value="#15C2F0FF"/></Trigger>
+     <Trigger Property="IsPressed" Value="True"><Setter TargetName="Hover" Property="Background" Value="#30030D15"/></Trigger>
      <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="ButtonFocus" Property="BorderBrush" Value="#7DDBE0"/></Trigger>
      <Trigger Property="IsEnabled" Value="False"><Setter TargetName="ButtonBorder" Property="Opacity" Value="0.35"/></Trigger>
     </ControlTemplate.Triggers>
@@ -39,7 +67,7 @@
   </Style>
   <Style TargetType="TextBox">
    <Setter Property="AutomationProperties.AutomationId" Value="{Binding Tag, RelativeSource={RelativeSource Self}, TargetNullValue={x:Static sys:String.Empty}}"/>
-   <Setter Property="Foreground" Value="#F5F5F7"/><Setter Property="Background" Value="#292D36"/><Setter Property="BorderBrush" Value="#727989"/>
+   <Setter Property="Foreground" Value="#F5F5F7"/><Setter Property="Background" Value="#1B2A36"/><Setter Property="BorderBrush" Value="#506477"/>
    <Setter Property="Padding" Value="9,7"/><Setter Property="BorderThickness" Value="1"/><Setter Property="CaretBrush" Value="White"/>
    <Setter Property="SelectionBrush" Value="#586CAA"/>
    <Setter Property="MinHeight" Value="{DynamicResource InputMinHeight}"/>
@@ -52,7 +80,7 @@
    <Setter Property="Foreground" Value="#F5F5F7"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="Cursor" Value="Hand"/>
    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
     <Grid Background="Transparent"><StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-     <Border x:Name="CheckBorder" Width="17" Height="17" BorderThickness="1" BorderBrush="#757986" CornerRadius="5" Background="#252A34" VerticalAlignment="Center"><TextBlock x:Name="Tick" Text="✓" Visibility="Collapsed" FontSize="13" Foreground="#17191E" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+     <Border x:Name="CheckBorder" Width="17" Height="17" BorderThickness="1" BorderBrush="#757986" CornerRadius="5" Background="#192A36" VerticalAlignment="Center"><TextBlock x:Name="Tick" Text="✓" Visibility="Collapsed" FontSize="13" Foreground="#17191E" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
      <ContentPresenter x:Name="CheckContent" Margin="10,0,0,0" VerticalAlignment="Center"/>
     </StackPanel></Grid>
     <ControlTemplate.Triggers>
@@ -66,7 +94,7 @@
   <Style TargetType="ComboBoxItem">
    <Setter Property="MinHeight" Value="{DynamicResource ControlHitSize}"/>
    <Setter Property="Foreground" Value="#F5F5F7"/><Setter Property="Padding" Value="10,8"/>
-   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBoxItem"><Border x:Name="ItemBorder" Background="Transparent" Padding="{TemplateBinding Padding}" CornerRadius="4"><ContentPresenter/></Border><ControlTemplate.Triggers><Trigger Property="IsHighlighted" Value="True"><Setter TargetName="ItemBorder" Property="Background" Value="#434B5F"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBoxItem"><Border x:Name="ItemBorder" Background="Transparent" Padding="{TemplateBinding Padding}" CornerRadius="4"><ContentPresenter/></Border><ControlTemplate.Triggers><Trigger Property="IsHighlighted" Value="True"><Setter TargetName="ItemBorder" Property="Background" Value="#344C5F"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
   </Style>
   <Style TargetType="ComboBox">
    <Setter Property="AutomationProperties.AutomationId" Value="{Binding Tag, RelativeSource={RelativeSource Self}, TargetNullValue={x:Static sys:String.Empty}}"/>
@@ -74,12 +102,12 @@
    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBox">
     <Grid>
      <ToggleButton Focusable="False" IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" ClickMode="Press">
-      <ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Border x:Name="SelectBorder" Background="#292D36" BorderBrush="#727989" BorderThickness="1" CornerRadius="6"><TextBlock Text="⌄" Foreground="#B7BAC4" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,3"/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="SelectBorder" Property="BorderBrush" Value="#7DDBE0"/></Trigger></ControlTemplate.Triggers></ControlTemplate></ToggleButton.Template>
+      <ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Border x:Name="SelectBorder" Background="#1B2A36" BorderBrush="#506477" BorderThickness="1" CornerRadius="6"><TextBlock Text="⌄" Foreground="#B7BAC4" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,3"/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="SelectBorder" Property="BorderBrush" Value="#7DDBE0"/></Trigger></ControlTemplate.Triggers></ControlTemplate></ToggleButton.Template>
      </ToggleButton>
      <ContentPresenter IsHitTestVisible="False" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" Margin="10,6,30,6" VerticalAlignment="Center"/>
      <Border x:Name="SelectFocus" IsHitTestVisible="False" BorderBrush="Transparent" BorderThickness="2" CornerRadius="6"/>
      <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False">
-      <Border MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" Background="#292D36" BorderBrush="#59606F" BorderThickness="1" CornerRadius="6" Padding="4" Margin="0,3,0,0"><StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained"/></Border>
+      <Border MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" Background="#1B2A36" BorderBrush="#59606F" BorderThickness="1" CornerRadius="6" Padding="4" Margin="0,3,0,0"><StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained"/></Border>
      </Popup>
     </Grid>
     <ControlTemplate.Triggers><Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="SelectFocus" Property="BorderBrush" Value="#7DDBE0"/></Trigger></ControlTemplate.Triggers>
@@ -109,20 +137,20 @@
    </Grid>
   </ControlTemplate></Setter.Value></Setter></Style>
  </Window.Resources>
- <Border x:Name="PanelBackground" CornerRadius="17" BorderThickness="1" BorderBrush="#53555E" Padding="0,0,0,1">
-  <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0.5,1"><GradientStop Color="#15171C" Offset="0"/><GradientStop Color="#1C2029" Offset="0.58"/><GradientStop Color="#242B39" Offset="1"/></LinearGradientBrush></Border.Background>
+ <Border x:Name="PanelBackground" CornerRadius="17" BorderThickness="1" BorderBrush="#425362" Padding="0,0,0,1">
+  <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0.5,1"><GradientStop Color="#101820" Offset="0"/><GradientStop Color="#111922" Offset="0.58"/><GradientStop Color="#162330" Offset="1"/></LinearGradientBrush></Border.Background>
   <DockPanel LastChildFill="True">
-   <Grid x:Name="Header" KeyboardNavigation.TabIndex="0" DockPanel.Dock="Top" Height="54" Margin="14,0">
+   <Grid x:Name="Header" KeyboardNavigation.TabIndex="0" DockPanel.Dock="Top" Height="48" Margin="14,0">
     <Grid.ColumnDefinitions><ColumnDefinition Width="66"/><ColumnDefinition Width="*"/><ColumnDefinition Width="66"/></Grid.ColumnDefinitions>
     <Button x:Name="Back" Height="32" Width="32" HorizontalAlignment="Left" VerticalAlignment="Center" Tag="header-back" AutomationProperties.Name="Back to servers" Content="‹" FontSize="25" Padding="0" Background="Transparent" ToolTip="Back (Esc)"/>
     <TextBlock x:Name="Title" Grid.Column="1" Text="What the Port" FontWeight="SemiBold" VerticalAlignment="Center" HorizontalAlignment="Stretch" TextAlignment="Center" TextTrimming="CharacterEllipsis"/>
     <Button x:Name="Pin" Height="32" Width="32" HorizontalAlignment="Right" Margin="0,0,34,0" VerticalAlignment="Center" Tag="header-pin" AutomationProperties.Name="Keep panel open" Grid.Column="2" Content="◇" Background="Transparent" Padding="0" ToolTip="Keep panel open"/>
     <Button x:Name="Hide" Height="32" Width="32" HorizontalAlignment="Right" VerticalAlignment="Center" Tag="header-hide" AutomationProperties.Name="Hide to tray" Grid.Column="2" Content="×" Background="Transparent" FontSize="19" Padding="0" ToolTip="Hide to tray (Esc)"/>
    </Grid>
-   <StackPanel x:Name="Summary" DockPanel.Dock="Top" Margin="16,0,16,12"/>
+   <StackPanel x:Name="Summary" DockPanel.Dock="Top" Margin="16,0,16,6"/>
    <StackPanel KeyboardNavigation.TabIndex="2" DockPanel.Dock="Bottom">
     <Border x:Name="MessageBox" Background="#36312B" Padding="12,9" Margin="12,4" CornerRadius="7" Visibility="Collapsed"><TextBlock x:Name="Message" AutomationProperties.LiveSetting="Polite" Foreground="#FFCF83" FontSize="11" TextWrapping="Wrap"/></Border>
-    <Border BorderBrush="#30343D" BorderThickness="0,1,0,0"><StackPanel x:Name="Footer" Margin="12,11,12,8"/></Border>
+    <Border BorderBrush="#2A3A47" BorderThickness="0,1,0,0"><StackPanel x:Name="Footer" Margin="16,10,16,10"/></Border>
     <TextBlock x:Name="Status" Margin="20,0,20,10" Foreground="#979DAA" FontSize="10"/>
    </StackPanel>
    <ScrollViewer x:Name="Scroll" KeyboardNavigation.TabIndex="1" Style="{StaticResource {x:Type ScrollViewer}}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False"><StackPanel x:Name="Body" Margin="16,0,16,12"/></ScrollViewer>

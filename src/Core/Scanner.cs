@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 
@@ -17,7 +16,7 @@ namespace WhatThePort {
             var children=processes.Values.ToLookup(p=>p.Parent);
             var connections=new Connections(sockets);
             var listeners = new HashSet<int>(sockets.Where(s => s.State == 2).Select(s => s.Pid));
-            var protectedIds=Policy.Ancestors(Process.GetCurrentProcess().Id, processes);
+            var protectedIds=Policy.Ancestors(Native.GetCurrentProcessId(), processes);
             var sampled=new Dictionary<int, ProcessNode>(); var live = new HashSet<string>();
             foreach (var group in sockets.Where(s => s.State == 2 && s.Port >= 1024).GroupBy(s => s.Pid)) {
                 ProcessNode root;
@@ -67,8 +66,17 @@ namespace WhatThePort {
             foreach (var key in tracked.Keys.Where(k => !live.Contains(k)).ToList()) { tracked.Remove(key); projects.Remove(key); }
             foreach (var pid in previous.Keys.Where(p => !sampled.ContainsKey(p)).ToList()) previous.Remove(pid);
             output.Servers=output.Servers.OrderBy(s => s.Port).ToList();
-            var clientSamples=new Dictionary<int,ProcessNode>(sampled);
-            foreach(var server in output.Servers){
+            AttachClients(output.Servers,connections,processes,sampled,now);
+            Native.Memory(out output.TotalMemory,out output.FreeMemory);
+            return output;
+        }
+
+        static void AttachClients(List<Server> servers,Connections connections,
+            IDictionary<int,ProcessNode> processes,IDictionary<int,ProcessNode> clientSamples,DateTime now) {
+            var owners=new Dictionary<string,Server>();
+            foreach(var server in servers)
+                foreach(var node in server.Processes)owners[node.Identity]=server;
+            foreach(var server in servers){
                 server.Agent=FindAgent(server.Processes[0],processes,clientSamples,now);
                 foreach(var client in connections.ClientPids(server)){
                     ProcessNode process;if(!processes.TryGetValue(client.Key,out process))continue;
@@ -78,14 +86,13 @@ namespace WhatThePort {
                         if(!Native.SampleProcess(client.Key,out start,out cpu,out memory)||start>now)continue;
                         identity=new ProcessNode{Pid=process.Pid,Name=process.Name,Parent=process.Parent,Started=start};clientSamples[client.Key]=identity;
                     }
-                    var project=output.Servers.FirstOrDefault(s=>s.Processes.Any(p=>p.Pid==identity.Pid&&Native.SameStart(p.Started,identity.Started)));
+                    Server project;
+                    owners.TryGetValue(identity.Identity,out project);
                     string agent=FindAgent(identity,processes,clientSamples,now);
                     server.Clients.Add(new ConnectedApp{Pid=identity.Pid,Started=identity.Started,Name=identity.Name,Project=project==null?null:project.Name,Agent=agent,Connections=client.Value});
                 }
                 server.Clients=server.Clients.OrderBy(c=>c.Project??c.Agent??c.Name).ThenBy(c=>c.Pid).ToList();
             }
-            Native.Memory(out output.TotalMemory,out output.FreeMemory);
-            return output;
         }
         static string FindAgent(ProcessNode child,IDictionary<int,ProcessNode> processes,IDictionary<int,ProcessNode> sampled,DateTime at){
             var seen=new HashSet<int>();DateTime childStart=child.Started;
@@ -112,39 +119,5 @@ namespace WhatThePort {
             s.Folder=cached.Item2; s.Branch=cached.Item3;
             if (!String.IsNullOrEmpty(s.Folder)) { string name=Path.GetFileName(s.Folder.TrimEnd('\\','/')); if (!String.IsNullOrWhiteSpace(name)) s.Name=name; }
         }
-    }
-    public static class ProcessControl {
-        public delegate bool StopNode(ProcessNode node,out string error);
-        public static List<string> Stop(Server server) {
-            return StopDetailed(server,Native.Stop).Errors;
-        }
-        public static StopResult StopDetailed(Server server,StopNode stop) {
-            return StopDetailed(server,stop,false);
-        }
-        public static StopResult ForceStopDetailed(Server server,StopNode stop) {
-            return StopDetailed(server,stop,true);
-        }
-        static StopResult StopDetailed(Server server,StopNode stop,bool force) {
-            var result=new StopResult{Port=server.Port};
-            if (force?(!server.Protected||!server.CanForceStop):server.Protected) {result.Errors.Add("This server is protected.");return result;}
-            if (!Policy.IsFresh(server.SampledAt,DateTime.UtcNow,30)) {result.Errors.Add("Server data is stale. Refresh before stopping.");return result;}
-            var nodes=server.Processes.OrderBy(p=>p.Depth).ToList();
-            if(nodes.Count==0 || nodes[0].Depth!=0){result.Errors.Add("Server identity unavailable. Refresh before stopping.");return result;}
-            if(force?Policy.IsCriticalName(nodes[0].Name):Policy.IsProtectedName(nodes[0].Name)){result.Errors.Add("This server is protected.");return result;}
-            if(force)nodes=nodes.Take(1).ToList();
-            // A root failure cancels descendant stops. A later failure cannot undo a successful root stop.
-            foreach(var node in nodes){
-                string error;
-                if(force?Policy.IsCriticalName(node.Name):Policy.IsProtectedName(node.Name)){result.Skipped++;continue;}
-                if(stop(node,out error)){result.Stopped++;if(node.Depth==0)result.ListenerStopped=true;}
-                else {result.Errors.Add(node.Name+" ("+node.Pid+"): "+error);if(node.Depth==0)break;}
-            }
-            return result;
-        }
-    }
-    public sealed class StopResult {
-        public int Port,Stopped,Skipped;
-        public bool ListenerStopped;
-        public List<string> Errors=new List<string>();
     }
 }

@@ -76,10 +76,39 @@ for(const width of [1440,1024,768,430,390,360,320])for(const route of ['/','/gui
   const info=await evaluate(`({width:innerWidth,scroll:document.documentElement.scrollWidth,body:document.body.scrollWidth,title:document.title,lang:document.documentElement.lang,main:!!document.querySelector('main'),h1:document.querySelectorAll('h1').length,description:!!document.querySelector('meta[name=description]')?.content,images:[...document.images].filter(i=>i.hasAttribute('src')).every(i=>i.hasAttribute('alt')&&i.complete&&i.naturalWidth>0)})`);
   check(route+' no horizontal overflow at '+width,info.scroll<=width&&info.body<=width);
   check(route+' semantic page and loaded alt images at '+width,info.lang==='ko'&&info.main&&info.h1===1&&info.description&&info.images&&info.title.includes('Windows'));
+  if(route==='/'){
+    check('tab orientation matches visible layout at '+width,await evaluate(`(()=>{
+      const tabs=document.querySelector('[role=tablist]');
+      const horizontal=getComputedStyle(tabs).flexDirection==='row';
+      return tabs.getAttribute('aria-orientation')===(horizontal?'horizontal':'vertical');
+    })()`));
+  }
+  if(route==='/guide.html'){
+    check('keyboard shortcuts stay on one line at '+width,await evaluate(`
+      [...document.querySelectorAll('#keyboard kbd')].every(key =>
+        key.getClientRects().length===1 && key.getBoundingClientRect().right<=key.closest('td').getBoundingClientRect().right)
+    `));
+  }
   await evaluate('window.scrollTo({top:600,behavior:"instant"})');
   check(route+' header follows scroll at '+width,await evaluate('Math.abs(document.querySelector(".site-header").getBoundingClientRect().top)<1'));
   await evaluate('window.scrollTo({top:0,behavior:"instant"})');
   if(width===1440||width===390){
+    if(route==='/guide.html'){
+      const images=await evaluate(`(async () => {
+        const visible=[...document.querySelectorAll('img[data-resource-src]')].filter(img=>
+          !img.closest('details:not([open])') && img.getClientRects().length);
+        for (const img of visible) {
+          img.scrollIntoView({block:'center',behavior:'instant'});
+          for(let retry=0;retry<100&&!img.src;retry++)await new Promise(resolve=>setTimeout(resolve,20));
+          if(!img.src)throw Error('Scrolling did not load '+img.dataset.resourceSrc);
+          await img.decode();
+        }
+        window.scrollTo({top:0,behavior:'instant'});
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        return visible.length>=5&&visible.every(img=>img.naturalWidth>0);
+      })()`);
+      check('visible guide images load as the user scrolls at '+width,images);
+    }
     const layout=await call('Page.getLayoutMetrics');
     const screenshot=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:{x:0,y:0,width,height:layout.cssContentSize.height,scale:1}});
     await fs.mkdir(screenshots,{recursive:true});
@@ -263,6 +292,21 @@ for(const file of (await fs.readdir(path.join(project,'docs'))).filter(file=>/^g
 }
 check('Pages .nojekyll marker exists',(await fetch(base+'/.nojekyll')).ok);
 check('local root remains previewable',(await fetch(origin+'/')).ok);
+const routes=[['/',200],['/guide.html',200],['/missing/child',404],['/%ZZ',400]];
+const concurrency=32, rounds=8;
+const started=performance.now();
+let completed=0;
+for(let round=0;round<rounds;round++){
+  await Promise.all(Array.from({length:concurrency},async (_,index)=>{
+    const [route,status]=routes[index%routes.length];
+    const response=await fetch(base+route,{signal:AbortSignal.timeout(10000)});
+    const body=await response.text();
+    if(response.status===status && (status===400 || body.includes('<main')))completed++;
+  }));
+}
+const load={concurrency,rounds,completed,elapsedMs:Math.round(performance.now()-started)};
+await fs.writeFile(path.join(output,'preview-load.json'),JSON.stringify(load,null,2)+'\n');
+check('concurrent preview requests preserve success and error responses',completed===concurrency*rounds);
 await fs.writeFile(path.join(output,'site-checks.json'),JSON.stringify({passed,results},null,2));
 console.log(`${passed} site checks passed`);
 }finally{socket.close();try{await fetch(devtools+'/json/close/'+target.id);}finally{

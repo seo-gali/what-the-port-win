@@ -45,6 +45,7 @@
 ## 검증
 
 저장소 루트에서 변경 범위에 맞는 검증을 선택한다. 문서 작업에 앱 전체 테스트를, 모든 작업에 스냅샷을 요구하지 않는다.
+현재 기준은 [문서 맵](ARCHITECTURE.md#문서-맵)에서 확인한다. `.project/plan.md`와 `.project/verification.md`의 과거 결과는 해당 시점의 기록으로만 사용한다.
 
 | 변경 범위 | 검증 |
 |---|---|
@@ -52,12 +53,13 @@
 | 일반 앱·Core·CLI·WPF | `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1` |
 | 단일 EXE에 영향을 주는 소스·리소스·빌드 | `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-single-file.ps1` |
 | ZIP·패키징·게시 준비 스크립트 | `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-package.ps1` |
-| 앱 화면 | 해당 앱 검증 후 필요한 화면을 스냅샷으로 확인 |
+| 앱 화면 | 해당 앱 검증 후 시각적 확인이 필요한 화면의 스냅샷을 생성하고 아래 판독 기준을 적용 |
 | 정적 사이트·다운로드 페이지 | [게시 안내의 준비·검증](docs/publishing.md#준비검증) |
 
 - `test.ps1`은 테스트용 빌드와 시작 검증을 포함하므로, 바로 앞에서 `build.ps1`이나 뒤에서 `test-startup.ps1`을 반복하지 않는다. 빌드만 확인할 때는 `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build.ps1`을 사용한다.
 - `test-single-file.ps1`도 자체 빌드와 시작 검증을 포함한다. 두 배포 형식에 영향을 주는 변경은 각각 검증하되, 같은 형식의 검증을 이유 없이 반복하지 않는다.
 - 스냅샷은 일반 앱 빌드 후 `.\dist\WhatThePort.exe --snapshot artifacts/screenshots`로 생성한다. 실제 사용자 프로세스 종료나 외부 실행을 검증하는 수단으로 사용하지 않는다.
+- 화면 검증은 텍스트 `assert`를 우선하고, 앱은 UI Automation으로, 사이트는 브라우저의 접근성 트리로 동작을 확인한다. 스크린샷 생성과 시각적 판독은 구분한다. 판독은 허용된 서브에이전트만 수행하며, 수행할 수 없으면 해당 시각 검증을 미확인으로 기록한다.
 - `scripts/security-audit.ps1`은 알려진 보안 문제의 차단 회귀 검사를 실행한다. 종료 코드 0은 해당 검사 통과이며 전체 보안 인증·백신 판정이 아니다. 이전 증거 프로브의 0은 취약점 재현 성공을 뜻했으므로 과거 로그와 구분한다.
 
 - 출시 전 시크릿 검사는 `node scripts/check-secrets.mjs`로 현재 소스와 Git 텍스트 이력을 확인한다. 환경 변수 값·개인 비밀 파일·검출값을 출력하지 않는다. 웹 검증에도 이 검사가 포함된다.

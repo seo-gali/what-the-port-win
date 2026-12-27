@@ -41,10 +41,10 @@
 | 경계 | 실제 파일 | 현재 책임과 판단 |
 |---|---|---|
 | GUI 진입·인스턴스 | [Program](src/App/Program.cs), [InstanceActivation](src/App/InstanceActivation.cs) | WPF 시작, 단일 인스턴스 이벤트, 기존 창 활성화. 이 경계는 유지한다. |
-| 화면·작업 조정 | [Panel](src/App/Panel.cs) | 모든 화면 생성 외에 스캔, 자동 정리, 알림, 저장, 자동 실행 등록까지 수행한다. 가장 먼저 책임을 나눌 대상이다. |
+| 화면·작업 조정 | [Panel](src/App/Panel.cs), [서버](src/App/Panel.Servers.cs), [설정·연결](src/App/Panel.Forms.cs), [종료](src/App/Panel.Stopping.cs) | 같은 `Panel`을 기능별 파일로 나눈다. 창과 스캔 주기, 자동 정리, 알림은 `Panel.cs`에서 조정한다. 화면은 같은 선택 상태와 설정 초안을 공유한다. |
 | 표현 부품 | [Shell.xaml](src/App/Shell.xaml), [Chart](src/App/Chart.cs), [PanelPlacement](src/App/PanelPlacement.cs), [TrayIcon](src/App/TrayIcon.cs), [Strings](src/App/Strings.cs) | 스타일·차트·좌표·트레이·번역은 이미 별도 구성 요소다. 이를 다시 감싸는 계층은 필요 없다. |
 | 조회 | [Scanner](src/Core/Scanner.cs), [Connections](src/Core/Connections.cs), [ProjectMetadata](src/Core/ProjectMetadata.cs) | TCP·프로세스 조회, 이력, 프로젝트/Git 해석, 연결 앱 연관을 한 번의 스캔으로 처리한다. Git 경로 검증은 ProjectMetadata로 분리했다. |
-| 안전 정책·종료 | [Policy](src/Core/Policy.cs), [ProcessControl](src/Core/Scanner.cs), [Native](src/Core/Native.cs) | 정책과 실제 종료는 분리되어 있다. 다만 `ProcessControl`·`StopResult`는 `Scanner.cs` 안에 있어 조회와 종료의 파일 책임이 섞여 있다. |
+| 안전 정책·종료 | [Policy](src/Core/Policy.cs), [ProcessControl](src/Core/ProcessControl.cs), [Native](src/Core/Native.cs) | 정책을 확인하고 `ProcessControl`이 종료 순서와 `StopResult`를 관리한다. 핸들 검증과 실제 종료는 `Native`가 맡는다. |
 | 저장·외부 실행 | [Storage](src/Core/Storage.cs), [StartupRegistration](src/Core/StartupRegistration.cs), [Launchers](src/Core/Launchers.cs), [SecurityLog](src/Core/SecurityLog.cs) | JSON·레지스트리·터미널 실행을 담당한다. 동시 저장 잠금과 설치·앱 자동 실행의 공통 등록을 적용했다. |
 | 데이터·표시 형식 | [Models](src/Core/Models.cs) | 스캔 모델, CLI 직렬화 계약과 `Format`이 같은 파일에 있다. 현재 모델 변경은 CLI 출력에도 영향을 준다. |
 | CLI | [Program](src/Cli/Program.cs) | 조회와 링크 등록을 직접 Core에 전달한다. 새 호스트도 이 경계를 재사용할 수 있어야 한다. |

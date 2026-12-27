@@ -69,6 +69,13 @@ if (sectionLinks.length) {
   scheduleSectionUpdate();
 }
 const tabs = [...document.querySelectorAll('[role="tab"]')];
+if (tabs.length) {
+  const layout = window.matchMedia('(max-width: 760px)');
+  const tabList = tabs[0].closest('[role="tablist"]');
+  const updateOrientation = () => tabList.setAttribute('aria-orientation', layout.matches ? 'horizontal' : 'vertical');
+  layout.addEventListener('change', updateOrientation);
+  updateOrientation();
+}
 function selectTab(tab, focus = false) {
   for (const item of tabs) {
     const selected = item === tab;

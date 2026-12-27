@@ -82,12 +82,12 @@
     },
     {
       "path": "docs/images/cleanup.png",
-      "bytes": 114940,
-      "sha256": "7daf5a490df6a1296539b1d354a408ba319b6b86fba4d9eccde7e10f810b4136",
-      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/images/cleanup.png",
-      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
-      "gitBlob": "4a58792650405198099c269e3e9145c289613fe2",
-      "origin": "Locally generated demo screenshot or its site copy"
+      "bytes": 101070,
+      "sha256": "2ad056a9cf07c981a7937ccc02d86b00f7d67b0ad3ad8f610ea52b7b51897ad5",
+      "source": "local:dist/WhatThePort.exe --language ko --snapshot -> cleanup.png",
+      "revision": "f17f5b2291286f9bfb10bc70708581721822cff1",
+      "gitBlob": "f17f5b2291286f9bfb10bc70708581721822cff1",
+      "origin": "Local WPF demo or its site copy. Revision identifies the PNG Git blob."
     },
     {
       "path": "docs/images/cover.jpg",
@@ -100,57 +100,57 @@
     },
     {
       "path": "docs/images/detail.png",
-      "bytes": 98557,
-      "sha256": "021a46802e410599c1eb5c74faa0edb525b989ea2c628b416091266af290a63c",
-      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/images/detail.png",
-      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
-      "gitBlob": "db6e465f00eb7e6515694bb9f4bb394e22295869",
-      "origin": "Locally generated demo screenshot or its site copy"
+      "bytes": 85609,
+      "sha256": "444b12db5b93a38722df03f3a2d97e739afdde6a4c5082976ee80d77784d2da6",
+      "source": "local:dist/WhatThePort.exe --language ko --snapshot -> detail.png",
+      "revision": "a19ea236b6f468791aa4c570b375f6e30303ddc8",
+      "gitBlob": "a19ea236b6f468791aa4c570b375f6e30303ddc8",
+      "origin": "Local WPF demo or its site copy. Revision identifies the PNG Git blob."
     },
     {
       "path": "docs/images/empty.png",
-      "bytes": 68905,
-      "sha256": "4bcf638d96ae107ce47708ca1c20764ca5d877cc9a2380225919b528f96cfcac",
-      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/images/empty.png",
-      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
-      "gitBlob": "c255e96cc3604efe4f3be0924851c3c4686629cf",
-      "origin": "Locally generated demo screenshot or its site copy"
+      "bytes": 53915,
+      "sha256": "cbe3df8871e7b0e63485adb328322785e2f92d6ea5887e58987ef3663e5be0e6",
+      "source": "local:dist/WhatThePort.exe --language ko --snapshot -> empty.png",
+      "revision": "513a6bfbaceafb52d2146983ee17e2e925248714",
+      "gitBlob": "513a6bfbaceafb52d2146983ee17e2e925248714",
+      "origin": "Local WPF demo or its site copy. Revision identifies the PNG Git blob."
     },
     {
       "path": "docs/images/links.png",
-      "bytes": 73634,
-      "sha256": "4ddf95ff1b613a87b34faed9779ea6656e1dfe18bb6607a4e2b652de9647e755",
-      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/images/links.png",
-      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
-      "gitBlob": "0eb9a39d9407f3bd9475ec998127e6ae08dfa921",
-      "origin": "Locally generated demo screenshot or its site copy"
+      "bytes": 62103,
+      "sha256": "89d946076f266f20f17f8bd7068c4583fe11caf85239697f27ff98f7494864f6",
+      "source": "local:dist/WhatThePort.exe --language ko --snapshot -> links.png",
+      "revision": "673e630aa1647529ae137e98ce639cc506b4bf06",
+      "gitBlob": "673e630aa1647529ae137e98ce639cc506b4bf06",
+      "origin": "Local WPF demo or its site copy. Revision identifies the PNG Git blob."
     },
     {
       "path": "docs/images/list-large.png",
-      "bytes": 130192,
-      "sha256": "ec4373934c77b9f6cc4336edddb566a2a8a63e8e5e791cb82c70fc76bcd77761",
-      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/images/list-large.png",
-      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
-      "gitBlob": "1d2d174965d768faf6092879daf1881628f11b99",
-      "origin": "Locally generated demo screenshot or its site copy"
+      "bytes": 105755,
+      "sha256": "728f15343686ee191b50f7ed3847546c83cd9faa943981d466032cea217aee71",
+      "source": "local:dist/WhatThePort.exe --language ko --snapshot -> list-large.png",
+      "revision": "4232b2f09ea1e7452dd020afb304d2f5e4c85fd2",
+      "gitBlob": "4232b2f09ea1e7452dd020afb304d2f5e4c85fd2",
+      "origin": "Local WPF demo or its site copy. Revision identifies the PNG Git blob."
     },
     {
       "path": "docs/images/list-small.png",
-      "bytes": 80507,
-      "sha256": "dcdd067d10f7d29cc23f1f896d7636115e6e0d1a512d1951c8933ef092be2522",
-      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/images/list-small.png",
-      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
-      "gitBlob": "78471e695ef6a968f005fac5d4166324350f3552",
-      "origin": "Locally generated demo screenshot or its site copy"
+      "bytes": 78494,
+      "sha256": "4948167816517a80ab85309772816050b86d4fa0919792b8ad7b387c8bb4362a",
+      "source": "local:dist/WhatThePort.exe --language ko --snapshot -> list-small.png",
+      "revision": "28e280d1610d8fa09b4a5a09b4ed17f1ff7cf297",
+      "gitBlob": "28e280d1610d8fa09b4a5a09b4ed17f1ff7cf297",
+      "origin": "Local WPF demo or its site copy. Revision identifies the PNG Git blob."
     },
     {
       "path": "docs/images/list.png",
-      "bytes": 113260,
-      "sha256": "83a4c086d2487f478729d43bcacc5df83e9aade2e96b9ff4b858b2835a68559d",
-      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/images/list.png",
-      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
-      "gitBlob": "1262aff24b5d5e10d370fdce0b4dfb4b796a8c97",
-      "origin": "Locally generated demo screenshot or its site copy"
+      "bytes": 93640,
+      "sha256": "21e4f919880acfad6b11388aa23ebebdbef470edc4cc3d1d8bc6205ed60227ca",
+      "source": "local:dist/WhatThePort.exe --language ko --snapshot -> list.png",
+      "revision": "0009dfd0b7310764e07b42ebb92ae192f1d7bd0a",
+      "gitBlob": "0009dfd0b7310764e07b42ebb92ae192f1d7bd0a",
+      "origin": "Local WPF demo or its site copy. Revision identifies the PNG Git blob."
     },
     {
       "path": "docs/images/protection-tooltip.png",
@@ -163,66 +163,66 @@
     },
     {
       "path": "docs/images/settings-en.png",
-      "bytes": 95914,
-      "sha256": "916cc3aa5bd9fbdc9d6a50bf45fd6214420068b4062d2f5b57abfb396cc49f87",
-      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/images/settings-en.png",
-      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
-      "gitBlob": "a91800958da2ddac4148ca3951a2c39e73f0ac12",
-      "origin": "Locally generated demo screenshot or its site copy"
+      "bytes": 87771,
+      "sha256": "643e7deaa6144e02e7ac4add72ed634b085cfe78c2bdc805506f219cfe681ed0",
+      "source": "local:dist/WhatThePort.exe --language en --snapshot -> settings.png",
+      "revision": "47fc48b26a303c6551b41de64804927573f142a6",
+      "gitBlob": "47fc48b26a303c6551b41de64804927573f142a6",
+      "origin": "Local WPF demo or its site copy. Revision identifies the PNG Git blob."
     },
     {
       "path": "docs/images/settings-startup.png",
-      "bytes": 70958,
-      "sha256": "ebace741a286bc868528f77414d3c1697be38c7153a72ff1d41cc269262742c5",
-      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/images/settings-startup.png",
-      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
-      "gitBlob": "4d294119283bcef26b7208e8d04e35330d091e4e",
-      "origin": "Locally generated demo screenshot or its site copy"
+      "bytes": 59231,
+      "sha256": "2f50d77b3a901c30f5b03d02f231ccdf8930413c6df576b3fa9a939d8182c065",
+      "source": "local:dist/WhatThePort.exe --language ko --snapshot -> settings-startup.png",
+      "revision": "84dde0919bba03b4d49b56961bdef37682183f14",
+      "gitBlob": "84dde0919bba03b4d49b56961bdef37682183f14",
+      "origin": "Local WPF demo or its site copy. Revision identifies the PNG Git blob."
     },
     {
       "path": "docs/images/settings.png",
-      "bytes": 77358,
-      "sha256": "28a6e08a6d24dfc4106a6bc02f3bc3bbb13c3726949669e2fbe05179c7e1446d",
-      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/images/settings.png",
-      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
-      "gitBlob": "4a9c1a29c1726323fe5df155ac54e23f6bcf5a50",
-      "origin": "Locally generated demo screenshot or its site copy"
+      "bytes": 67069,
+      "sha256": "7b83d6dbec589ce9c14d76a17384ebf998a50c066b77addd25dac1d514043f78",
+      "source": "local:dist/WhatThePort.exe --language ko --snapshot -> settings.png",
+      "revision": "478c459e2190a7388f879df28f8b10dd76c0cd3b",
+      "gitBlob": "478c459e2190a7388f879df28f8b10dd76c0cd3b",
+      "origin": "Local WPF demo or its site copy. Revision identifies the PNG Git blob."
     },
     {
       "path": "docs/images/stop-result.png",
-      "bytes": 14757,
-      "sha256": "86c618738e6c5a4c2c08542765a12e39e1edb32322459bb4897fb3c291ca2244",
-      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/images/stop-result.png",
-      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
-      "gitBlob": "fe49f1229922ea2032cfd49009cb3e19905fbb10",
-      "origin": "Locally generated demo screenshot or its site copy"
+      "bytes": 14549,
+      "sha256": "d8341be8d6247802c04ca00f7da74dd788b131b3df5f50b1508806c817f8a682",
+      "source": "local:tests/UiTests.cs stop-result.png",
+      "revision": "dd2c2f60b1c13c333dd57b0267b64d3766ae5014",
+      "gitBlob": "dd2c2f60b1c13c333dd57b0267b64d3766ae5014",
+      "origin": "Local WPF demo or its site copy. Revision identifies the PNG Git blob."
     },
     {
       "path": "docs/assets/images/cleanup.png",
-      "bytes": 114940,
-      "sha256": "7daf5a490df6a1296539b1d354a408ba319b6b86fba4d9eccde7e10f810b4136",
-      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/assets/images/cleanup.png",
-      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
-      "gitBlob": "4a58792650405198099c269e3e9145c289613fe2",
-      "origin": "Locally generated demo screenshot or its site copy"
+      "bytes": 101070,
+      "sha256": "2ad056a9cf07c981a7937ccc02d86b00f7d67b0ad3ad8f610ea52b7b51897ad5",
+      "source": "local:dist/WhatThePort.exe --language ko --snapshot -> cleanup.png",
+      "revision": "f17f5b2291286f9bfb10bc70708581721822cff1",
+      "gitBlob": "f17f5b2291286f9bfb10bc70708581721822cff1",
+      "origin": "Local WPF demo or its site copy. Revision identifies the PNG Git blob."
     },
     {
       "path": "docs/assets/images/detail.png",
-      "bytes": 98557,
-      "sha256": "021a46802e410599c1eb5c74faa0edb525b989ea2c628b416091266af290a63c",
-      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/assets/images/detail.png",
-      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
-      "gitBlob": "db6e465f00eb7e6515694bb9f4bb394e22295869",
-      "origin": "Locally generated demo screenshot or its site copy"
+      "bytes": 85609,
+      "sha256": "444b12db5b93a38722df03f3a2d97e739afdde6a4c5082976ee80d77784d2da6",
+      "source": "local:dist/WhatThePort.exe --language ko --snapshot -> detail.png",
+      "revision": "a19ea236b6f468791aa4c570b375f6e30303ddc8",
+      "gitBlob": "a19ea236b6f468791aa4c570b375f6e30303ddc8",
+      "origin": "Local WPF demo or its site copy. Revision identifies the PNG Git blob."
     },
     {
       "path": "docs/assets/images/empty.png",
-      "bytes": 68905,
-      "sha256": "4bcf638d96ae107ce47708ca1c20764ca5d877cc9a2380225919b528f96cfcac",
-      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/assets/images/empty.png",
-      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
-      "gitBlob": "c255e96cc3604efe4f3be0924851c3c4686629cf",
-      "origin": "Locally generated demo screenshot or its site copy"
+      "bytes": 53915,
+      "sha256": "cbe3df8871e7b0e63485adb328322785e2f92d6ea5887e58987ef3663e5be0e6",
+      "source": "local:dist/WhatThePort.exe --language ko --snapshot -> empty.png",
+      "revision": "513a6bfbaceafb52d2146983ee17e2e925248714",
+      "gitBlob": "513a6bfbaceafb52d2146983ee17e2e925248714",
+      "origin": "Local WPF demo or its site copy. Revision identifies the PNG Git blob."
     },
     {
       "path": "docs/assets/images/hero-servers.webp",
@@ -235,39 +235,39 @@
     },
     {
       "path": "docs/assets/images/links.png",
-      "bytes": 73634,
-      "sha256": "4ddf95ff1b613a87b34faed9779ea6656e1dfe18bb6607a4e2b652de9647e755",
-      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/assets/images/links.png",
-      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
-      "gitBlob": "0eb9a39d9407f3bd9475ec998127e6ae08dfa921",
-      "origin": "Locally generated demo screenshot or its site copy"
+      "bytes": 62103,
+      "sha256": "89d946076f266f20f17f8bd7068c4583fe11caf85239697f27ff98f7494864f6",
+      "source": "local:dist/WhatThePort.exe --language ko --snapshot -> links.png",
+      "revision": "673e630aa1647529ae137e98ce639cc506b4bf06",
+      "gitBlob": "673e630aa1647529ae137e98ce639cc506b4bf06",
+      "origin": "Local WPF demo or its site copy. Revision identifies the PNG Git blob."
     },
     {
       "path": "docs/assets/images/list-large.png",
-      "bytes": 130192,
-      "sha256": "ec4373934c77b9f6cc4336edddb566a2a8a63e8e5e791cb82c70fc76bcd77761",
-      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/assets/images/list-large.png",
-      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
-      "gitBlob": "1d2d174965d768faf6092879daf1881628f11b99",
-      "origin": "Locally generated demo screenshot or its site copy"
+      "bytes": 105755,
+      "sha256": "728f15343686ee191b50f7ed3847546c83cd9faa943981d466032cea217aee71",
+      "source": "local:dist/WhatThePort.exe --language ko --snapshot -> list-large.png",
+      "revision": "4232b2f09ea1e7452dd020afb304d2f5e4c85fd2",
+      "gitBlob": "4232b2f09ea1e7452dd020afb304d2f5e4c85fd2",
+      "origin": "Local WPF demo or its site copy. Revision identifies the PNG Git blob."
     },
     {
       "path": "docs/assets/images/list-small.png",
-      "bytes": 80507,
-      "sha256": "dcdd067d10f7d29cc23f1f896d7636115e6e0d1a512d1951c8933ef092be2522",
-      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/assets/images/list-small.png",
-      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
-      "gitBlob": "78471e695ef6a968f005fac5d4166324350f3552",
-      "origin": "Locally generated demo screenshot or its site copy"
+      "bytes": 78494,
+      "sha256": "4948167816517a80ab85309772816050b86d4fa0919792b8ad7b387c8bb4362a",
+      "source": "local:dist/WhatThePort.exe --language ko --snapshot -> list-small.png",
+      "revision": "28e280d1610d8fa09b4a5a09b4ed17f1ff7cf297",
+      "gitBlob": "28e280d1610d8fa09b4a5a09b4ed17f1ff7cf297",
+      "origin": "Local WPF demo or its site copy. Revision identifies the PNG Git blob."
     },
     {
       "path": "docs/assets/images/list.png",
-      "bytes": 113260,
-      "sha256": "83a4c086d2487f478729d43bcacc5df83e9aade2e96b9ff4b858b2835a68559d",
-      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/assets/images/list.png",
-      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
-      "gitBlob": "1262aff24b5d5e10d370fdce0b4dfb4b796a8c97",
-      "origin": "Locally generated demo screenshot or its site copy"
+      "bytes": 93640,
+      "sha256": "21e4f919880acfad6b11388aa23ebebdbef470edc4cc3d1d8bc6205ed60227ca",
+      "source": "local:dist/WhatThePort.exe --language ko --snapshot -> list.png",
+      "revision": "0009dfd0b7310764e07b42ebb92ae192f1d7bd0a",
+      "gitBlob": "0009dfd0b7310764e07b42ebb92ae192f1d7bd0a",
+      "origin": "Local WPF demo or its site copy. Revision identifies the PNG Git blob."
     },
     {
       "path": "docs/assets/images/protection-tooltip.png",
@@ -280,39 +280,39 @@
     },
     {
       "path": "docs/assets/images/settings-en.png",
-      "bytes": 95914,
-      "sha256": "916cc3aa5bd9fbdc9d6a50bf45fd6214420068b4062d2f5b57abfb396cc49f87",
-      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/assets/images/settings-en.png",
-      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
-      "gitBlob": "a91800958da2ddac4148ca3951a2c39e73f0ac12",
-      "origin": "Locally generated demo screenshot or its site copy"
+      "bytes": 87771,
+      "sha256": "643e7deaa6144e02e7ac4add72ed634b085cfe78c2bdc805506f219cfe681ed0",
+      "source": "local:dist/WhatThePort.exe --language en --snapshot -> settings.png",
+      "revision": "47fc48b26a303c6551b41de64804927573f142a6",
+      "gitBlob": "47fc48b26a303c6551b41de64804927573f142a6",
+      "origin": "Local WPF demo or its site copy. Revision identifies the PNG Git blob."
     },
     {
       "path": "docs/assets/images/settings-startup.png",
-      "bytes": 70958,
-      "sha256": "ebace741a286bc868528f77414d3c1697be38c7153a72ff1d41cc269262742c5",
-      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/assets/images/settings-startup.png",
-      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
-      "gitBlob": "4d294119283bcef26b7208e8d04e35330d091e4e",
-      "origin": "Locally generated demo screenshot or its site copy"
+      "bytes": 59231,
+      "sha256": "2f50d77b3a901c30f5b03d02f231ccdf8930413c6df576b3fa9a939d8182c065",
+      "source": "local:dist/WhatThePort.exe --language ko --snapshot -> settings-startup.png",
+      "revision": "84dde0919bba03b4d49b56961bdef37682183f14",
+      "gitBlob": "84dde0919bba03b4d49b56961bdef37682183f14",
+      "origin": "Local WPF demo or its site copy. Revision identifies the PNG Git blob."
     },
     {
       "path": "docs/assets/images/settings.png",
-      "bytes": 77358,
-      "sha256": "28a6e08a6d24dfc4106a6bc02f3bc3bbb13c3726949669e2fbe05179c7e1446d",
-      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/assets/images/settings.png",
-      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
-      "gitBlob": "4a9c1a29c1726323fe5df155ac54e23f6bcf5a50",
-      "origin": "Locally generated demo screenshot or its site copy"
+      "bytes": 67069,
+      "sha256": "7b83d6dbec589ce9c14d76a17384ebf998a50c066b77addd25dac1d514043f78",
+      "source": "local:dist/WhatThePort.exe --language ko --snapshot -> settings.png",
+      "revision": "478c459e2190a7388f879df28f8b10dd76c0cd3b",
+      "gitBlob": "478c459e2190a7388f879df28f8b10dd76c0cd3b",
+      "origin": "Local WPF demo or its site copy. Revision identifies the PNG Git blob."
     },
     {
       "path": "docs/assets/images/stop-result.png",
-      "bytes": 14757,
-      "sha256": "86c618738e6c5a4c2c08542765a12e39e1edb32322459bb4897fb3c291ca2244",
-      "source": "https://github.com/seo-gali/what-the-port-win/blob/fafcf69b84e381205ab1aec51af860a002c1a8cc/docs/assets/images/stop-result.png",
-      "revision": "fafcf69b84e381205ab1aec51af860a002c1a8cc",
-      "gitBlob": "fe49f1229922ea2032cfd49009cb3e19905fbb10",
-      "origin": "Locally generated demo screenshot or its site copy"
+      "bytes": 14549,
+      "sha256": "d8341be8d6247802c04ca00f7da74dd788b131b3df5f50b1508806c817f8a682",
+      "source": "local:tests/UiTests.cs stop-result.png",
+      "revision": "dd2c2f60b1c13c333dd57b0267b64d3766ae5014",
+      "gitBlob": "dd2c2f60b1c13c333dd57b0267b64d3766ae5014",
+      "origin": "Local WPF demo or its site copy. Revision identifies the PNG Git blob."
     }
   ]
 }

@@ -12,7 +12,10 @@ namespace WhatThePort.Cli {
     public static class Program {
         public static int Main(string[] args) {
             try {
-                if(args.Length==0){Process.Start(new ProcessStartInfo(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"WhatThePort.exe")){UseShellExecute=true});return 0;}
+                if(args.Length==0){
+                    var start=new ProcessStartInfo(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"WhatThePort.exe")){UseShellExecute=true};
+                    using(Process.Start(start))return 0;
+                }
                 if(args[0]=="--help"||args[0]=="help"){Help();return 0;}
                 var store=new Store(null);var settings=store.LoadSettings();
                 if(args[0]=="list") {

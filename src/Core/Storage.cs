@@ -65,6 +65,10 @@ namespace WhatThePort {
             if (!String.IsNullOrEmpty(Session) && (String.IsNullOrEmpty(Agent) || !Regex.IsMatch(Session, @"\A[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}\z"))) throw new ArgumentException("Session ID must contain only letters, digits, dashes and underscores.");
             if (!String.IsNullOrEmpty(Preview) && !ValidPreview(Preview)) throw new ArgumentException("Use an HTTPS preview URL on vercel.app (no credentials or custom ports).");
         }
+        public static bool SameFolder(string left,string right) {
+            return !String.IsNullOrEmpty(left) && !String.IsNullOrEmpty(right) &&
+                String.Equals(left.TrimEnd('\\','/'), right.TrimEnd('\\','/'), StringComparison.OrdinalIgnoreCase);
+        }
         public static bool ValidPreview(string value) {
             Uri u;
             return Uri.TryCreate(value, UriKind.Absolute, out u) && u.Scheme == "https" && String.IsNullOrEmpty(u.UserInfo) && u.IsDefaultPort && u.Host.EndsWith(".vercel.app", StringComparison.OrdinalIgnoreCase) && u.Host.Length > ".vercel.app".Length;
@@ -88,6 +92,7 @@ namespace WhatThePort {
                 }finally{if(owned)mutex.ReleaseMutex();}
             }
         }
+        const int MaxFileBytes = 1024 * 1024;
         const string SettingsFile="settings.json";
         Settings ReadSettings(){
             var settings=Read<Settings>(SettingsFile) ?? new Settings();
@@ -126,22 +131,27 @@ namespace WhatThePort {
                 try {links=Read<List<ProjectLink>>("links.json") ?? new List<ProjectLink>();}
                 catch(Exception e){throw new IOException("Project links could not be read. The existing file was not changed.",e);}
                 if(links.Any(l=>l==null||!l.IsValidStored()))throw new IOException("Project links contain invalid records. Repair the file before saving.");
-                links.RemoveAll(l=>l.Port==link.Port&&String.Equals(l.Folder.TrimEnd('\\','/'),link.Folder.TrimEnd('\\','/'),StringComparison.OrdinalIgnoreCase));
+                links.RemoveAll(l=>l.Port==link.Port && ProjectLink.SameFolder(l.Folder,link.Folder));
                 links.Add(link);Write("links.json",links);
             });
         }
         public ProjectLink LinkFor(Server server) {
             // Port alone is not a durable project identity. Unknown folders never inherit old links.
-            return LoadLinks().FirstOrDefault(l => l.Port == server.Port && !String.IsNullOrEmpty(server.Folder) && !String.IsNullOrEmpty(l.Folder) && String.Equals(l.Folder.TrimEnd('\\'), server.Folder.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase));
+            if (String.IsNullOrEmpty(server.Folder)) return null;
+            return LoadLinks().FirstOrDefault(l => l.Port == server.Port && ProjectLink.SameFolder(l.Folder,server.Folder));
         }
         T Read<T>(string name) where T:class {
             string path=Path.Combine(Root,name); if (!File.Exists(path)) return null;
-            using (var file=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete)) { if (file.Length > 1024*1024) throw new InvalidDataException(); return new DataContractJsonSerializer(typeof(T)).ReadObject(file) as T; }
+            using (var file=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete)) { if (file.Length > MaxFileBytes) throw new InvalidDataException(); return new DataContractJsonSerializer(typeof(T)).ReadObject(file) as T; }
         }
         void Write<T>(string name, T data,string backup=null) {
             Directory.CreateDirectory(Root); string target=Path.Combine(Root,name), temp=target+"."+Guid.NewGuid().ToString("N")+".tmp";
             try {
-                using (var file=File.Create(temp)) new DataContractJsonSerializer(typeof(T)).WriteObject(file,data);
+                using (var file=File.Create(temp)) {
+                    new DataContractJsonSerializer(typeof(T)).WriteObject(file,data);
+                    if (file.Length > MaxFileBytes)
+                        throw new IOException("The file exceeds the 1 MB limit. Shorten the entry and try again.");
+                }
                 if (File.Exists(target)) File.Replace(temp,target,backup); else File.Move(temp,target);
             } finally { if (File.Exists(temp)) File.Delete(temp); }
         }

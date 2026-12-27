@@ -14,7 +14,8 @@ namespace WhatThePort.App {
         public string Error(string value){
             if(value==null||Language!="ko")return value;
             if(value.StartsWith("+",StringComparison.Ordinal)&&value.EndsWith(" in 10 min",StringComparison.Ordinal))return F("+{0} in 10 min",value.Substring(1,value.Length-11));
-            foreach(var pair in Korean)if(value==pair.Key)return pair.Value;
+            string translated;
+            if(Korean.TryGetValue(value,out translated))return translated;
             foreach(string prefix in new[]{"High memory · ","High CPU · ","Scan unavailable. ","Could not stop servers. ","Settings could not be loaded. ","Project links could not be loaded. "})
                 if(value.StartsWith(prefix,StringComparison.Ordinal))return T(prefix)+Error(value.Substring(prefix.Length));
             return value;
@@ -29,8 +30,8 @@ namespace WhatThePort.App {
             {"FONT SIZE","글꼴 크기"},{"Invalid font percentage.","글꼴 크기는 80–125%로 설정해 주세요."},{"BACKGROUND OPACITY","배경 불투명도"},
             {"Start when I sign in to Windows","Windows 로그인 시 자동 실행"},{"Use this version at sign-in","현재 버전으로 자동 실행 등록"},{"Currently registered: {0}","현재 등록 파일: {0}"},
             {"Resume alerts","알림 재개"},{"Resume alerts · paused until {0}","알림 재개 · {0}까지 중지"},{"Pause or resume resource notifications","리소스 알림 일시 중지 또는 재개"},{"Alerts resumed.","알림을 재개했습니다."},
-            {"Started via","실행 출처"},{"Connected apps","연결 앱"},{"No identified local apps","확인된 로컬 앱 없음"},{"Via {0}","{0}에서 실행"},{"Connected: {0}","연결: {0}"},
-            {"Servers","서버"},{"Clean up","서버 정리"},{"Settings","설정"},{"Project links","프로젝트 연결"},{"Links","연결"},
+            {"Started via","실행 출처"},{"Connected apps","연결 앱"},{"No identified local apps","확인된 로컬 앱 없음"},{"Connected: {0}","연결: {0}"},
+            {"Checking ports…","포트 확인 중"},{"Servers","서버"},{"Clean up","서버 정리"},{"Settings","설정"},{"Project links","프로젝트 연결"},{"Links","연결"},
             {"Cancel","취소"},{"Save preferences","설정 저장"},{"Save links","연결 저장"},{"Save project links","프로젝트 연결 저장"},{"Discard changes","변경 취소"},
             {"Servers home","서버 목록"},{"Back to servers","서버 목록으로"},{"Back to servers (Esc)","서버 목록으로 (Esc)"},{"Back to server","서버 상세로"},
             {"Keep panel open","창 열린 상태 유지"},{"Unpin panel","창 고정 해제"},{"Hide to tray","트레이로 숨기기"},{"Hide to tray (Esc)","트레이로 숨기기 (Esc)"},
@@ -43,7 +44,7 @@ namespace WhatThePort.App {
             {"Terminal, agent, system, database or container process. Stop it in its own app.","터미널·에이전트·시스템·DB·컨테이너는 보호됩니다. 해당 앱에서 직접 종료해 주세요."},
             {"This process is protected by the safety policy.","안전 정책에 따라 종료가 금지된 프로세스입니다."},
             {"Idle {0} · no connections","{0} 동안 유휴 · 연결 없음"},{"up {0}","실행 {0}"},{"High memory · ","메모리 높음 · "},{"High CPU · ","CPU 높음 · "},{"+{0} in 10 min","10분간 +{0}"},
-            {"CPU (servers)  {0}","서버 CPU  {0}"},{"freed by stopping {0}","{0}개 종료 시 확보"},{"■ Servers {0}   ▪ Other {1}   ▪ Free {2}","■ 서버 {0}   ▪ 기타 {1}   ▪ 여유 {2}"},
+            {"CPU (servers)  {0}","서버 CPU  {0}"},{"freed by stopping {0}","{0}개 종료 시 확보"},{"{0} server","서버 {0}개"},{"{0} servers","서버 {0}개"},{"Other","기타"},{"Free","여유"},
             {"Resident working set; shared pages may appear in more than one process. System RAM: {0}","실제 사용 메모리. 공유 영역의 중복 집계 가능. 시스템 RAM: {0}"},
             {"No servers match this filter","현재 필터에 맞는 서버 없음"},
             {"No listening ports","열려 있는 포트 없음"},{"Scan unavailable","포트를 조회할 수 없음"},
@@ -90,6 +91,7 @@ namespace WhatThePort.App {
             {"Session ID must contain only letters, digits, dashes and underscores.","세션 ID는 영문·숫자·하이픈·밑줄만 사용할 수 있습니다."},{"Use an HTTPS preview URL on vercel.app (no credentials or custom ports).","vercel.app의 HTTPS URL을 입력해 주세요. 인증 정보·별도 포트는 지원하지 않습니다."},
             {"Enter valid numbers for the sampling and alert thresholds.","조회 간격과 경고 기준에 올바른 숫자를 입력해 주세요."},
             {"Settings could not be read. Safe defaults are active; save Settings to repair.","설정을 읽을 수 없어 안전한 기본값을 적용했습니다. 설정을 저장하면 복구됩니다."},
+            {"The file exceeds the 1 MB limit. Shorten the entry and try again.","파일 크기가 1 MB를 넘습니다. 입력 내용을 줄이고 다시 시도해 주세요."},
             {"Project links could not be read. Check the links file.","프로젝트 연결을 읽을 수 없습니다. 연결 파일을 확인해 주세요."},
             {"Project data is busy. Try saving again.","다른 작업이 저장 중입니다. 잠시 후 다시 저장해 주세요."},
             {"Some project links are invalid and were ignored.","잘못된 프로젝트 연결은 표시하지 않았습니다. 연결 파일을 확인해 주세요."},

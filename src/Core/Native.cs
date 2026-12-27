@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Security.Principal;
@@ -13,7 +12,7 @@ namespace WhatThePort {
         [DllImport("kernel32.dll", SetLastError=true)] public static extern IntPtr OpenProcess(uint access, bool inherit, int pid);
         [DllImport("kernel32.dll")] public static extern bool CloseHandle(IntPtr handle);
         [DllImport("kernel32.dll", SetLastError=true)] static extern bool GetProcessTimes(IntPtr process, out long created, out long exited, out long kernel, out long user);
-        [DllImport("kernel32.dll")] static extern int GetCurrentProcessId();
+        [DllImport("kernel32.dll")] internal static extern int GetCurrentProcessId();
         [DllImport("psapi.dll", SetLastError=true)] static extern bool GetProcessMemoryInfo(IntPtr process,ref ProcessMemory memory,uint size);
         [DllImport("kernel32.dll", SetLastError=true)] static extern bool TerminateProcess(IntPtr handle, uint code);
         [DllImport("kernel32.dll", SetLastError=true)] static extern bool IsProcessCritical(IntPtr handle,out bool critical);
@@ -134,7 +133,7 @@ namespace WhatThePort {
         }
         static bool Stop(ProcessNode node,out string error,bool force) {
             error = null;
-            if (node.Pid <= 4 || (force?Policy.IsCriticalName(node.Name):Policy.IsProtectedName(node.Name)) || Policy.Ancestors(Process.GetCurrentProcess().Id, Processes()).Contains(node.Pid)) { error="Protected process."; return false; }
+            if (node.Pid <= 4 || (force?Policy.IsCriticalName(node.Name):Policy.IsProtectedName(node.Name)) || Policy.Ancestors(GetCurrentProcessId(), Processes()).Contains(node.Pid)) { error="Protected process."; return false; }
             // A single handle pins the identity through validation and termination.
             IntPtr h = OpenProcess(0x101001, false, node.Pid);
             if (h == IntPtr.Zero) { error="Process exited or access denied."; return false; }

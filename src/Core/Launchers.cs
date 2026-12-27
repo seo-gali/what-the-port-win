@@ -20,15 +20,19 @@ namespace WhatThePort {
             if(terminal!="PowerShell")throw new ArgumentException("Invalid terminal.");
             return new ProcessStartInfo(powershell,args){UseShellExecute=true,WorkingDirectory=folder};
         }
+        static void Launch(ProcessStartInfo start) {
+            var process=Process.Start(start);
+            if(process!=null)process.Dispose();
+        }
         public static void Terminal(string folder,string terminal,ProjectLink session) {
             var start=TerminalStartInfo(folder,terminal,session);
-            try {Process.Start(start);}
+            try {Launch(start);}
             catch(System.ComponentModel.Win32Exception){if(terminal=="Windows Terminal")throw new IOException("Windows Terminal was not found. Choose PowerShell in Settings.");throw;}
         }
-        public static void OpenLocal(Server server) { Process.Start(new ProcessStartInfo(server.Url) { UseShellExecute=true }); }
+        public static void OpenLocal(Server server) { Launch(new ProcessStartInfo(server.Url) { UseShellExecute=true }); }
         public static void OpenPreview(ProjectLink link) {
             if (link == null || !ProjectLink.ValidPreview(link.Preview)) throw new ArgumentException("Register a Vercel preview URL first.");
-            Process.Start(new ProcessStartInfo(link.Preview) { UseShellExecute=true });
+            Launch(new ProcessStartInfo(link.Preview) { UseShellExecute=true });
         }
     }
 }

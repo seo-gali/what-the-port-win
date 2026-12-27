@@ -35,7 +35,17 @@ namespace WhatThePort.App {
             double padding=Math.Max(high-low,Cpu?.1:Math.Max(Format.MB,high*.01))*.15;
             min=Math.Max(0,low-padding);max=high+padding;if(Cpu)max=Math.Min(100,max);
         }
-        public void SelectTime(DateTime time){if(Samples.Count>0)selected=Samples.IndexOf(Samples.OrderBy(s=>Math.Abs((s.At-time).TotalSeconds)).First());}
+        int NearestSample(DateTime time){
+            int low=0,high=Samples.Count-1;
+            while(low<high){
+                int middle=low+(high-low)/2;
+                if(Samples[middle].At<time)low=middle+1;
+                else high=middle;
+            }
+            if(low>0&&time-Samples[low-1].At<=Samples[low].At-time)return low-1;
+            return low;
+        }
+        public void SelectTime(DateTime time){if(Samples.Count>0)selected=NearestSample(time);}
         string SampleText(Sample sample){return sample.At.ToLocalTime().ToString("HH:mm:ss")+" · "+(Cpu?Format.Percent(sample.Cpu):Format.Bytes(sample.Memory));}
         public string AccessibleDescription(){
             var strings=new Strings(UiLanguage);string label=strings.T(Cpu?"CPU":"Memory");
@@ -65,7 +75,7 @@ namespace WhatThePort.App {
             hover=e.GetPosition(this).X;
             double ratio=Math.Max(0,Math.Min(1,(hover.Value-PlotLeft)/Math.Max(1,ActualWidth-PlotLeft-4)));
             DateTime time=Samples.Last().At.AddMinutes(-10+10*ratio);
-            var sample=Samples.OrderBy(s => Math.Abs((s.At-time).TotalSeconds)).First();
+            var sample=Samples[NearestSample(time)];
             ToolTip=SampleText(sample);
             InvalidateVisual();
         }
@@ -83,7 +93,7 @@ namespace WhatThePort.App {
                 if(!Cpu&&Threshold>0&&Threshold>=min&&Threshold<=max) { double y=bottom-(bottom-top)*(Threshold-min)/(max-min); var pen=new Pen(new SolidColorBrush(Color.FromArgb(110,255,178,36)),1); pen.DashStyle=new DashStyle(new double[]{2,3},0); dc.DrawLine(pen,new Point(left,y),new Point(w-4,y)); }
             }
             if(Samples.Count==0) { if(!Spark)Label(dc,"Collecting samples…",left+20,(top+bottom)/2,"#A4A6AF"); return; }
-            var last=Samples.Last().At; var first=Spark?Samples.First().At:last.AddMinutes(-10); double seconds=Math.Max(1,(last-first).TotalSeconds);
+            var last=Samples.Last().At; var first=Spark&&Samples.Count>1?Samples.First().At:last.AddMinutes(-10); double seconds=Math.Max(1,(last-first).TotalSeconds);
             var points=Samples.Select(s=>{
                 double x=Math.Max(0,Math.Min(1,(s.At-first).TotalSeconds/seconds)),value=Cpu?s.Cpu:s.Memory;
                 return new Point(left+x*(w-left-4),bottom-Math.Max(0,Math.Min(1,(value-min)/(max-min)))*(bottom-top));
@@ -93,7 +103,8 @@ namespace WhatThePort.App {
                 if(!Spark) { var fill=new StreamGeometry(); using(var c=fill.Open()) { c.BeginFigure(new Point(points[0].X,bottom),true,true); c.PolyLineTo(points,true,false); c.LineTo(new Point(points.Last().X,bottom),true,false); } fill.Freeze(); dc.DrawGeometry(new LinearGradientBrush(Color.FromArgb(32,Stroke.R,Stroke.G,Stroke.B),Color.FromArgb(0,Stroke.R,Stroke.G,Stroke.B),90),null,fill); }
                 dc.DrawGeometry(null,new Pen(new SolidColorBrush(Stroke),Spark?1.15:1.5),line);
             }
-            if(!Spark)dc.DrawEllipse(new SolidColorBrush(Stroke),null,points.Last(),2.5,2.5);
+            double radius=Spark?1.6:2.5;
+            dc.DrawEllipse(new SolidColorBrush(Stroke),null,points.Last(),radius,radius);
             if(IsKeyboardFocused&&!Spark&&selected>=0&&selected<Samples.Count){var point=points[selected];dc.DrawLine(new Pen(new SolidColorBrush(Stroke),1),new Point(point.X,top),new Point(point.X,bottom));Label(dc,SampleText(Samples[selected]),left+8,0,"#F5F5F7");}
             if(hover.HasValue)dc.DrawLine(gridPen,new Point(hover.Value,top),new Point(hover.Value,bottom));
         }

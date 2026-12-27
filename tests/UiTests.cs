@@ -20,7 +20,7 @@ public static class UiTests {
     static int passed,failed;
     static WhatThePort.App.Panel panel;
     static Window window;
-    [STAThread] public static int Main(){
+    [STAThread] public static int Main(string[] args){
         var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};
         try{
             PlacementTests();
@@ -62,6 +62,7 @@ public static class UiTests {
             CheckPlacement("cleanup preserves bottom and footer",bottom);
             var checks=All(Body()).OfType<CheckBox>().ToList();Check("idle cleanup candidates preselected",checks.Count(c=>c.IsChecked==true)==2);
             var first=checks.First();first.IsChecked=true;Click(first);Check("cleanup selection updates stop count",ByName("Stop selected server process trees").Content.ToString().StartsWith("Stop 3 servers"));
+            Check("changing selection retains the focused checkbox and other server controls",All(Body()).OfType<CheckBox>().SequenceEqual(checks));
             Click(ByName("Stop selected server process trees"));Check("demo cleanup removes only selection",Title()=="What the Port"&&Rows().Count()==2&&Message().Contains("No processes"));
             Click(ByName("Settings (Ctrl+,)"));Check("settings view opens",Title()=="Settings");
             CheckNames("settings controls have screen reader names");
@@ -73,14 +74,12 @@ public static class UiTests {
             sample.Text="5";Click(ByName("Save preferences"));Check("valid preferences applied",Title()=="What the Port"&&((TextBlock)window.FindName("Status")).Text.Contains("DEMO"));
             CheckPlacement("return to list preserves bottom",bottom);
             Click(ByName("Select servers to stop (C)"));foreach(var check in All(Body()).OfType<CheckBox>().ToList()){if(check.IsChecked!=true){check.IsChecked=true;Click(check);}}
-            // Every click re-renders the view, so select remaining current controls by iteration.
-            for(int i=0;i<5;i++){var uncheckedBox=All(Body()).OfType<CheckBox>().FirstOrDefault(c=>c.IsChecked!=true);if(uncheckedBox==null)break;uncheckedBox.IsChecked=true;Click(uncheckedBox);}
             Click(ByName("Stop selected server process trees"));Check("empty state after final cleanup offers listener discovery",Rows().Count()==0&&ByName("Include custom executables and other local apps").IsEnabled);
             var pin=(Button)window.FindName("Pin");Click(pin);Check("pin toggles",pin.Content.ToString()=="◆");
             Check("pin state has a meaningful accessible name",UIElementAutomationPeer.CreatePeerForElement(pin).GetName()=="Unpin panel");
             LocalizationTests();
             LaunchVisibilityTests();
-            TrayLifetimeTests();
+            TrayLifetimeTests(args.Contains("--stress-tray") ? 100 : 3);
         }catch(Exception e){failed++;Console.WriteLine("FAIL UI exception: "+e);}
         finally{if(panel!=null)panel.Quit();else app.Shutdown();}
         Console.WriteLine("\n"+passed+" UI passed, "+failed+" failed");return failed==0?0:1;
@@ -174,6 +173,13 @@ public static class UiTests {
             CaptureVisual((FrameworkElement)window.Content,"list-large");
             ResizeWindow(344,460);var name=All(Rows().First()).OfType<TextBlock>().First(t=>t.Text=="menubar port monitor");spark=All(Rows().First()).OfType<Chart>().Single();
             Check("resizing keeps font ratio and measured samples",Near(Displayed(name).Height,textHeight)&&spark.Samples.Count==samples&&Displayed(spark).Width<wideSpark);
+            var portLabel=All(Rows().First()).OfType<TextBlock>().First(t=>t.Text==":3000");
+            Check("compact sparkline sits under its port without covering the project name",
+                Displayed(spark).Top>=Displayed(portLabel).Bottom-1 && Displayed(spark).Right<=Displayed(name).Left);
+            var idle=All(Rows().ElementAt(2)).OfType<TextBlock>().Single(t=>t.Text.Contains("no connections"));
+            Check("compact list keeps the entire idle state beside the graph",
+                idle.TextTrimming==TextTrimming.None&&Displayed(idle).Right<=window.ActualWidth&&
+                Displayed(idle).Bottom<=Displayed(Rows().ElementAt(2)).Bottom);
             CaptureVisual((FrameworkElement)window.Content,"list-small");
             Click(ByName("Settings (Ctrl+,)"));var input=All(Body()).OfType<TextBox>().First();input.Text="unfinished";
             ResizeWindow(520,640);
@@ -223,6 +229,11 @@ public static class UiTests {
         }finally{select.IsDropDownOpen=false;Pump();}
     }
     static void NavigationLayoutTests(){
+        var snapshot=(WhatThePort.Snapshot)Field("current");
+        var extras=Demo.Create().Servers;
+        foreach(var server in extras)server.Key+="-scroll";
+        snapshot.Servers.AddRange(extras);
+        Rerender();
         Invoke("Place",false,false);Layout();
         Rect initial=PanelPlacement.PhysicalBounds(window);
         var summary=(StackPanel)window.FindName("Summary");var summaryAt=summary.TranslatePoint(new Point(),window);
@@ -262,10 +273,12 @@ public static class UiTests {
         Click(Rows().First());Check("navigation preserves user-selected size",PanelPlacement.PhysicalBounds(window)==larger);
         Click(ByName("Manage project links and copy local URL"));Press(Key.Escape);Check("links Escape returns to server detail",Title()=="menubar port monitor");
         Invoke("Navigate","list");ResizeWindow(initialWidth,initialHeight);PanelPlacement.Place(window,initialHeight,new Point(initial.Left,initial.Bottom),true,false,initialWidth);Layout();Invoke("RememberPosition");
-        Rows().First().Focus();scroll.ScrollToBottom();Layout();double offset=scroll.VerticalOffset;Rerender();Check("refresh preserves scroll even when the focused row is outside the viewport",Near(scroll.VerticalOffset,offset));
+        Rows().First().Focus();scroll.ScrollToBottom();Layout();double offset=scroll.VerticalOffset;Rerender();Check("refresh preserves scroll even when the focused row is outside the viewport",offset>0&&Near(scroll.VerticalOffset,offset));
+        foreach(var server in extras)snapshot.Servers.Remove(server);
+        Rerender();
         typeof(WhatThePort.App.Panel).GetField("stopDetails",PrivateInstance).SetValue(panel,"Test server stopped.");
         var dialog=(Window)typeof(WhatThePort.App.Panel).GetMethod("StopDetailsWindow",PrivateInstance).Invoke(panel,null);
-        try{var text=All(dialog).OfType<TextBox>().Single();Check("stop result window uses app theme and offers close",text.IsReadOnly&&((SolidColorBrush)text.Background).Color==Color.FromRgb(32,37,48)&&All(dialog).OfType<Button>().Any(b=>AutomationProperties.GetName(b)=="Close"));dialog.Opacity=0;dialog.Show();dialog.UpdateLayout();CaptureVisual((FrameworkElement)dialog.Content,"stop-result");}finally{dialog.Close();}
+        try{var text=All(dialog).OfType<TextBox>().Single();Check("stop result window uses app theme and offers close",text.IsReadOnly&&((SolidColorBrush)text.Background).Color==Color.FromRgb(16,24,32)&&All(dialog).OfType<Button>().Any(b=>AutomationProperties.GetName(b)=="Close"));dialog.Opacity=0;dialog.Show();dialog.UpdateLayout();CaptureVisual((FrameworkElement)dialog.Content,"stop-result");}finally{dialog.Close();}
         typeof(WhatThePort.App.Panel).GetField("stopDetails",PrivateInstance).SetValue(panel,null);
     }
     [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr owner,int message,IntPtr wparam,IntPtr lparam);
@@ -294,7 +307,7 @@ public static class UiTests {
     static object Field(string name){return typeof(WhatThePort.App.Panel).GetField(name,PrivateInstance).GetValue(panel);}
     static void Invoke(string name,params object[] args){typeof(WhatThePort.App.Panel).GetMethod(name,PrivateInstance).Invoke(panel,args);}
     static void TrayEvent(IntPtr owner,int code){SendMessage(owner,0x8002,IntPtr.Zero,new IntPtr((1<<16)|code));Pump();}
-    static void TrayLifetimeTests(){
+    static void TrayLifetimeTests(int cycles){
         // Replace the demo panel with isolated real preferences; never execute server actions.
         typeof(WhatThePort.App.Panel).GetField("closing",PrivateInstance).SetValue(panel,true);
         ((TrayIcon)Field("tray")).Dispose();((HwndSource)Field("notificationWindow")).Dispose();window.Close();
@@ -323,10 +336,18 @@ public static class UiTests {
             TrayEvent(owner,0x400);window=panel.Window;window.Opacity=0;Layout();
             Check("reopening restores detail and pin state",Title()==detailTitle&&((Button)window.FindName("Pin")).Content.ToString()=="◆");
             Check("reopening restores chart selection",All(Body()).OfType<Chart>().First().SelectedTime==selectedTime);
-            for(int i=0;i<3;i++){
+            var closedWindows=cycles>3?new List<WeakReference>():null;
+            var elapsed=System.Diagnostics.Stopwatch.StartNew();
+            for(int i=0;i<cycles;i++){
+                if(closedWindows!=null)closedWindows.Add(new WeakReference(window));
                 window.Hide();Invoke("SuspendWindow");SendMessage(owner,0x0312,new IntPtr(1),IntPtr.Zero);window=panel.Window;window.Opacity=0;Layout();
                 Check("hotkey reopens released panel "+(i+1),panel.IsVisible&&Title()==detailTitle&&tray.Visible);
+                if(closedWindows!=null&&(i+1)%25==0){
+                    Pump();GC.Collect();GC.WaitForPendingFinalizers();Pump();GC.Collect();
+                    Console.WriteLine("INFO tray cycles={0} elapsedMs={1} retainedWindows={2}",i+1,elapsed.ElapsedMilliseconds,closedWindows.Count(w=>w.IsAlive));
+                }
             }
+            if(closedWindows!=null)Check("previous batches of closed panels are collectible",!closedWindows.Take(cycles-25).Any(w=>w.IsAlive));
             Click((Button)window.FindName("Back"));Click(ByName("Settings (Ctrl+,)"));
             var input=All(Body()).OfType<TextBox>().First();input.Text="17";window.Hide();Invoke("SuspendWindow");
             Check("idle release preserves unsaved settings",panel.Window==window&&input.Text=="17");
@@ -345,8 +366,64 @@ public static class UiTests {
             panel.ShowFromLaunch();window=panel.Window;window.Opacity=0;Layout();
             Check("explicit activation still works after release",panel.IsVisible);
             LanguagePreviewTests(storage);
+            ProjectLinkWorkflow(storage);
+            RefreshDuringSave();
             tray.Dispose();tray.Dispose();Check("tray disposal is idempotent",!tray.Visible);
         }finally{Registry.CurrentUser.DeleteSubKey(StartupRegistry(storage),false);if(Directory.Exists(storage))Directory.Delete(storage,true);}
+    }
+    static void ProjectLinkWorkflow(string storage){
+        var snapshot=Demo.Create();
+        snapshot.Servers[0].Folder=storage;
+        typeof(WhatThePort.App.Panel).GetField("current",PrivateInstance).SetValue(panel,snapshot);
+        Rerender();
+        Click(Rows().First());
+        Click(ByName("Manage project links and copy local URL"));
+        var inputs=All(Body()).OfType<TextBox>().ToList();
+        inputs[0].Text=storage+"/";
+        inputs[1].Text="session-42";
+        Click(ByName("Save project links"));
+        Check("a saved session with a trailing slash is available from detail",
+            All(Body()).OfType<TextBlock>().Any(t=>t.Text.Contains("session-42")));
+
+        if(Title()=="Project links")Click((Button)window.FindName("Back"));
+        var links=Enumerable.Range(1,20).Select(port=>new WhatThePort.ProjectLink {
+            Port=port, Folder=storage, Preview="https://test.vercel.app/"+new string('a',51000)
+        }).ToList();
+        links.Add(new WhatThePort.ProjectLink{Port=21,Folder=storage,Preview="https://test.vercel.app/"});
+        int remaining=1024*1024-40-System.Text.Encoding.UTF8.GetByteCount(WhatThePort.Store.Json(links));
+        links.Last().Preview+=new string('b',remaining);
+        string file=Path.Combine(storage,"links.json"), original=WhatThePort.Store.Json(links);
+        File.WriteAllText(file,original);
+        Click(ByName("Manage project links and copy local URL"));
+        All(Body()).OfType<TextBox>().ElementAt(1).Text="retry-this";
+        Click(ByName("Save project links"));
+        Check("a full link file preserves earlier sessions and keeps the edit open",
+            File.ReadAllText(file)==original && Title()=="Project links" && Message().Contains("limit") &&
+            All(Body()).OfType<TextBox>().Any(t=>t.Text=="retry-this"));
+        Invoke("Navigate","list");
+    }
+    static void RefreshDuringSave(){
+        var listener=new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback,0);
+        listener.Start();
+        try {
+            int port=((System.Net.IPEndPoint)listener.LocalEndpoint).Port;
+            Click(ByName("Settings (Ctrl+,)"));
+            All(Body()).OfType<CheckBox>().Single(c=>(string)c.Tag=="check-Show all user TCP listeners").IsChecked=true;
+            System.Threading.Tasks.Task pending=null;
+            window.Dispatcher.BeginInvoke(new Action(delegate {
+                pending=panel.Refresh();
+                Click(ByName("Save preferences"));
+            }));
+            Pump();
+            var timeout=System.Diagnostics.Stopwatch.StartNew();
+            while((pending==null||!pending.IsCompleted||(bool)Field("scanning"))&&timeout.ElapsedMilliseconds<5000){
+                Pump();
+                Thread.Sleep(10);
+            }
+            Layout();
+            Check("saving the listener filter during a scan displays the test listener without another timer tick",
+                pending!=null && pending.Status==System.Threading.Tasks.TaskStatus.RanToCompletion && All(Body()).OfType<TextBlock>().Any(t=>t.Text==":"+port));
+        } finally {listener.Stop();}
     }
     static string StartupRegistry(string storage){return @"Software\WhatThePort.UiStartup."+Path.GetFileName(storage);}
     static ComboBox LanguageChoice(){return All(Body()).OfType<ComboBox>().Single(c=>(string)c.Tag=="select-LANGUAGE / 언어");}
@@ -472,14 +549,19 @@ public static class UiTests {
         var snapshot=WhatThePort.App.Demo.Create();snapshot.Servers[0].Name="Settings";snapshot.Servers[0].Protected=true;snapshot.Servers[0].ProtectionReason="This app or a parent process. Stopping it could close your working session.";
         typeof(WhatThePort.App.Panel).GetField("current",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).SetValue(panel,snapshot);Rerender();
         var regular=All(Body()).OfType<Grid>().First(g=>(g.Tag as string)=="row-"+snapshot.Servers[0].Key);
+        var marker=regular.Children.OfType<TextBlock>().Single(e=>e.Text=="◇");
+        var portText=regular.Children.OfType<TextBlock>().Single(e=>e.Text==":"+snapshot.Servers[0].Port);
+        double markerCenter=Displayed(marker).Top+Displayed(marker).Height/2;
+        double portCenter=Displayed(portText).Top+Displayed(portText).Height/2;
         double[] x=regular.Children.OfType<FrameworkElement>().Where(e=>Grid.GetColumn(e)>0).Select(e=>e.TranslatePoint(new Point(),window).X).ToArray();
         Click(ByName("Select servers to stop (C)"));
         var cleanup=All(Body()).OfType<Grid>().First(g=>(g.Tag as string)=="row-"+snapshot.Servers[0].Key);
         double[] y=cleanup.Children.OfType<FrameworkElement>().Where(e=>Grid.GetColumn(e)>0).Select(e=>e.TranslatePoint(new Point(),window).X).ToArray();
         Check("list and cleanup columns retain identical positions",x.Length==y.Length&&x.Zip(y,(a,b)=>Near(a,b)).All(equal=>equal));
-        var marker=regular.Children.OfType<FrameworkElement>().Single(e=>Grid.GetColumn(e)==0);var portText=regular.Children.OfType<FrameworkElement>().Single(e=>Grid.GetColumn(e)==1);
-        var checkbox=cleanup.Children.OfType<FrameworkElement>().Single(e=>Grid.GetColumn(e)==0);var cleanupPort=cleanup.Children.OfType<FrameworkElement>().Single(e=>Grid.GetColumn(e)==1);
-        Check("shield and checkbox centers align with port numbers",Near(marker.TranslatePoint(new Point(0,marker.ActualHeight/2),regular).Y,portText.TranslatePoint(new Point(0,portText.ActualHeight/2),regular).Y)&&Near(checkbox.TranslatePoint(new Point(0,checkbox.ActualHeight/2),cleanup).Y,cleanupPort.TranslatePoint(new Point(0,cleanupPort.ActualHeight/2),cleanup).Y));
+        var checkbox=cleanup.Children.OfType<CheckBox>().Single();
+        var cleanupPort=cleanup.Children.OfType<TextBlock>().Single(e=>e.Text==":"+snapshot.Servers[0].Port);
+        Check("shield and checkbox centers align with port numbers",Near(markerCenter,portCenter)&&
+            Near(Displayed(checkbox).Top+Displayed(checkbox).Height/2,Displayed(cleanupPort).Top+Displayed(cleanupPort).Height/2));
         var protectedBox=All(Body()).OfType<CheckBox>().First();
         Check("protected checkbox explains why without enabling stop",!protectedBox.IsEnabled&&ToolTipService.GetShowOnDisabled(protectedBox)&&AutomationProperties.GetHelpText(protectedBox).Contains("parent process"));
         Press(Key.Escape);Click(ByName("Settings (Ctrl+,)"));

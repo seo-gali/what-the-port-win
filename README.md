@@ -74,7 +74,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-package.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package.ps1
 ```
 
-ZIP 생성 위치: `artifacts/WhatThePort-Windows-x64.zip`. CLI·문서·폰트·라이선스를 포함합니다.
+`test.ps1` 실행 후 `dist\wtp-ui-tests.exe --stress-tray`로 창을 100회 닫고 다시 엽니다. 25회마다 메모리에 남은 창을 기록하고, 앞선 75개 창이 해제됐는지 검사합니다.
+
+ZIP은 `artifacts/WhatThePort-Windows-x64.zip`에 생성됩니다. CLI·문서·폰트·라이선스를 포함합니다.
 
 </details>
 
