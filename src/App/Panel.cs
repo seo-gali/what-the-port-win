@@ -245,8 +245,14 @@ namespace WhatThePort.App {
                     next=await Task.Run(()=>{lock(scanner)return scanner.Scan(config);});
                     if(closing||acting)return;
                 } while(source!=settings||config.AllListeners!=settings.AllListeners);
+                if(selected.Count>0){
+                    var previous=current.Servers.Where(s=>selected.Contains(s.Key)).ToDictionary(s=>s.Key);
+                    selected.IntersectWith(next.Servers.Where(s=>{
+                        Server before;
+                        return previous.TryGetValue(s.Key,out before) && ProcessControl.SameStopTarget(before,s,false);
+                    }).Select(s=>s.Key));
+                }
                 current=next;
-                selected.IntersectWith(current.Servers.Where(s=>!s.Protected).Select(s=>s.Key));
                 RefreshVisibleServers();
                 UpdateTray(); CheckAlerts();
                 if(settings.Cleanup=="Automatic"&&view!="settings"&&view!="cleanup") {

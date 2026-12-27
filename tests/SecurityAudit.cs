@@ -44,8 +44,9 @@ public static class SecurityAudit {
             string alias=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),@"Microsoft\WindowsApps\wt.exe");
             string powershell=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System),@"WindowsPowerShell\v1.0\powershell.exe");
             Check("S2 Windows Terminal uses its absolute app execution alias",start.FileName==alias&&!start.UseShellExecute&&start.WorkingDirectory==project);
-            Check("S2 nested PowerShell uses the system absolute path",start.Arguments.StartsWith("new-tab \""+powershell+"\" -NoLogo -NoExit -EncodedCommand ",StringComparison.Ordinal));
-            Check("S2 direct PowerShell also uses the system absolute path",Launchers.TerminalStartInfo(project,"PowerShell",null).FileName==powershell);
+            Check("S2 nested PowerShell uses the system absolute path without a startup command",start.Arguments=="new-tab --startingDirectory . \""+powershell+"\" -NoLogo -NoExit");
+            var direct=Launchers.TerminalStartInfo(project,"PowerShell",null);
+            Check("S2 direct PowerShell uses the system absolute path and a separate working directory",direct.FileName==powershell&&!direct.UseShellExecute&&direct.WorkingDirectory==project&&direct.Arguments=="-NoLogo -NoExit");
         }finally{Environment.CurrentDirectory=original;}
     }
     static void ProcessPolicy(){

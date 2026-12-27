@@ -112,7 +112,7 @@ namespace WhatThePort {
         void ResolveProject(Server s,int pid,DateTime now) {
             Tuple<DateTime,string,string> cached;
             if (!projects.TryGetValue(s.Key,out cached) || (now-cached.Item1).TotalSeconds > 30) {
-                string folder=Native.CurrentDirectory(pid), branch=null;
+                string folder=Native.CurrentDirectory(pid,s.Started), branch=null;
                 branch=ProjectMetadata.Branch(folder);
                 cached=Tuple.Create(now,folder,branch); projects[s.Key]=cached;
             }

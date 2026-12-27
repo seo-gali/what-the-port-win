@@ -5,6 +5,14 @@ using System.Linq;
 namespace WhatThePort {
     public static class ProcessControl {
         public delegate bool StopNode(ProcessNode node,out string error);
+        public static bool SameStopTarget(Server selected,Server live,bool force) {
+            if(selected==null || live==null || String.IsNullOrEmpty(selected.Key) || selected.Key!=live.Key ||
+               selected.Port!=live.Port || !selected.Ports.SequenceEqual(live.Ports))return false;
+            if(force)return selected.CanForceStop && live.CanForceStop;
+            if(selected.Protected || live.Protected || !selected.ObservationComplete || !live.ObservationComplete)return false;
+            var identities=new HashSet<string>(selected.Processes.Select(p=>p.Identity));
+            return identities.Count>0 && identities.SetEquals(live.Processes.Select(p=>p.Identity));
+        }
         public static List<string> Stop(Server server) {
             return StopDetailed(server,Native.Stop).Errors;
         }

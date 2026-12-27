@@ -13,7 +13,8 @@ namespace WhatThePort.Cli {
         public static int Main(string[] args) {
             try {
                 if(args.Length==0){
-                    var start=new ProcessStartInfo(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"WhatThePort.exe")){UseShellExecute=true};
+                    string directory=AppDomain.CurrentDomain.BaseDirectory;
+                    var start=new ProcessStartInfo(Path.Combine(directory,"WhatThePort.exe")){UseShellExecute=false,WorkingDirectory=directory};
                     using(Process.Start(start))return 0;
                 }
                 if(args[0]=="--help"||args[0]=="help"){Help();return 0;}

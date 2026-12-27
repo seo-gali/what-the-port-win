@@ -54,7 +54,7 @@ namespace WhatThePort {
         [DataMember] public string Preview;
         public void Validate() {
             ValidateFields();
-            if (!Directory.Exists(Folder)) throw new ArgumentException("Choose an existing absolute project folder.");
+            if (!ProjectMetadata.IsLocalPath(Folder) || !Directory.Exists(Folder)) throw new ArgumentException("Choose an existing local project folder without links.");
         }
         internal bool IsValidStored() { try { ValidateFields(); return true; } catch { return false; } }
         void ValidateFields() {

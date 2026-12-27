@@ -152,10 +152,16 @@ namespace WhatThePort {
             } finally { CloseHandle(h); }
         }
         public static string CurrentDirectory(int pid) {
+            return CurrentDirectory(pid, null);
+        }
+        internal static string CurrentDirectory(int pid, DateTime? expectedStart) {
             // Read ONLY the current-directory UNICODE_STRING, never environment or command-line buffers.
             IntPtr h = OpenProcess(0x410, false, pid); if (h == IntPtr.Zero) return null;
             try {
                 if (!OwnedByCurrentUser(h, pid)) return null;
+                long created, exited, kernel, user;
+                if (expectedStart.HasValue && (!GetProcessTimes(h, out created, out exited, out kernel, out user) ||
+                    !SameStart(DateTime.FromFileTimeUtc(created), expectedStart.Value))) return null;
                 bool wow; if (!IsWow64Process(h, out wow)) return null;
                 IntPtr peb;
                 IntPtr info = Marshal.AllocHGlobal(48);

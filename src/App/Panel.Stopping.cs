@@ -69,7 +69,20 @@ namespace WhatThePort.App {
                 var result=await Task.Run(()=>{lock(scanner){
                     // Re-scan immediately before every stop; no cached selection can authorize a new PID.
                     Snapshot fresh=scanner.Scan(config);var outcomes=new List<StopResult>();var notes=new List<string>();
-                    foreach(var target in targets){var live=fresh.Servers.FirstOrDefault(s=>s.Key==target.Key);if(live==null||force&&!live.Ports.Contains(target.Port)){notes.Add(F(":{0} · no longer listening (already stopped or changed).",target.Port));continue;}if(automatic&&!Policy.CleanupCandidate(live,config,DateTime.UtcNow)){notes.Add(F(":{0} · automatic cleanup skipped after recheck.",target.Port));continue;}outcomes.Add(force?ProcessControl.ForceStopDetailed(live,Native.ForceStop):ProcessControl.StopDetailed(live,Native.Stop));}
+                    var listeners=fresh.Servers.ToDictionary(s=>s.Key);
+                    foreach(var target in targets){
+                        Server live;
+                        if(!listeners.TryGetValue(target.Key,out live)){
+                            notes.Add(F(":{0} · no longer listening (already stopped or changed).",target.Port));continue;
+                        }
+                        if(!ProcessControl.SameStopTarget(target,live,force)){
+                            notes.Add(F(":{0} · stop skipped. Check the ports and processes again.",target.Port));continue;
+                        }
+                        if(automatic&&!Policy.CleanupCandidate(live,config,DateTime.UtcNow)){
+                            notes.Add(F(":{0} · automatic cleanup skipped after recheck.",target.Port));continue;
+                        }
+                        outcomes.Add(force?ProcessControl.ForceStopDetailed(live,Native.ForceStop):ProcessControl.StopDetailed(live,Native.Stop));
+                    }
                     return Tuple.Create(scanner.Scan(config),outcomes,notes);
                 }});
                 foreach(var outcome in result.Item2)SecurityLog.Write(store.Root,outcome.ListenerStopped&&outcome.Errors.Count==0?SecurityEvent.ServerStopCompleted:SecurityEvent.ServerStopFailed);
