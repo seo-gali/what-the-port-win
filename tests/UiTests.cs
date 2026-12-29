@@ -134,7 +134,7 @@ public static class UiTests {
                     Cpu=baseline/10.0+(i==1?change/10.0:0)
                 }).ToList();
                 double variation=ChartVariation(chart);
-                Check((spark?"list":"detail")+" "+(cpu?"CPU":"memory")+" series "+baseline+"+"+change+" has the expected movement",
+                Check("[CHART] "+(spark?"list":"detail")+" "+(cpu?"CPU":"memory")+" series "+baseline+"+"+change+" has the expected movement",
                     change==0?Math.Abs(variation)<.01:variation>(spark?5:8));
             }
         }
@@ -196,8 +196,8 @@ public static class UiTests {
             Click(ByName("Settings (Ctrl+,)"));All(Body()).OfType<Slider>().Single(s=>(string)s.Tag=="font-scale").Value=125;Click(ByName("Save preferences"));
             Check("save keeps selected font percentage",((ScaleTransform)Body().LayoutTransform).ScaleX==1.25);
             Invoke("Navigate","detail");var port=All(Body()).OfType<TextBlock>().Single(t=>t.Text==":"+((WhatThePort.Snapshot)Field("current")).Servers.First().Port);var run=All(Body()).OfType<TextBlock>().Single(t=>t.Text.StartsWith("Running for "));
-            Check("small detail keeps port and runtime on separate lines",Displayed(run).Top>=Displayed(port).Bottom-1&&Displayed(port).Right<=window.ActualWidth);
-            var openLabel=(TextBlock)ByName("Open local server (O)").Content;Check("small open action keeps port digits together",openLabel.Text.Contains("\n:")&&openLabel.TextWrapping==TextWrapping.NoWrap&&Displayed(openLabel).Right<=window.ActualWidth);
+            Check("[COMPACT] small detail keeps port and runtime on separate lines",Displayed(run).Top>=Displayed(port).Bottom-1&&Displayed(port).Right<=window.ActualWidth);
+            var openLabel=(TextBlock)ByName("Open local server (O)").Content;Check("[DIGITS] small open action keeps port digits together",openLabel.Text.Contains("\n:")&&openLabel.TextWrapping==TextWrapping.NoWrap&&Displayed(openLabel).Right<=window.ActualWidth);
             CaptureVisual((FrameworkElement)window.Content,"detail-small");Invoke("Navigate","list");
             Click(ByName("Settings (Ctrl+,)"));All(Body()).OfType<Slider>().Single(s=>(string)s.Tag=="font-scale").Value=100;Click(ByName("Save preferences"));
             var resized=PanelPlacement.PhysicalBounds(window);window.Hide();window.Show();Invoke("Place",true,false);Layout();Check("reopening keeps freely resized dimensions",Near(PanelPlacement.PhysicalBounds(window).Width,resized.Width)&&Near(PanelPlacement.PhysicalBounds(window).Height,resized.Height));
@@ -210,12 +210,12 @@ public static class UiTests {
         try{
             var empty=new WhatThePort.Snapshot{TotalMemory=snapshot.TotalMemory,FreeMemory=snapshot.FreeMemory};typeof(WhatThePort.App.Panel).GetField("current",PrivateInstance).SetValue(panel,empty);settings.FontScale=125;ResizeWindow(344,460);Rerender();
             var state=All(Body()).OfType<StackPanel>().Single(p=>(string)p.Tag=="empty-state");
-            Check("filtered empty state does not claim no development servers exist",All(state).OfType<TextBlock>().Any(t=>t.Text=="No servers match this filter"));
-            Check("empty state wraps without decorative glyph or active cleanup",All(state).OfType<TextBlock>().All(t=>t.Text!=":_"&&t.TextWrapping==TextWrapping.Wrap)&&!ByName("Select servers to stop (C)").IsEnabled&&Displayed(state).Right<=window.ActualWidth);
+            Check("[FILTER] filtered empty state does not claim no development servers exist",All(state).OfType<TextBlock>().Any(t=>t.Text=="No servers match this filter"));
+            Check("[EMPTY] empty state wraps without decorative glyph or active cleanup",All(state).OfType<TextBlock>().All(t=>t.Text!=":_"&&t.TextWrapping==TextWrapping.Wrap)&&!ByName("Select servers to stop (C)").IsEnabled&&Displayed(state).Right<=window.ActualWidth);
             Check("empty discovery action fits above the footer at minimum size and maximum font",Displayed(ByName("Include custom executables and other local apps")).Bottom<=Displayed((FrameworkElement)window.FindName("Footer")).Top);
             CaptureVisual((FrameworkElement)window.Content,"empty-small");Click(ByName("Include custom executables and other local apps"));
             Check("all-listeners empty state hides redundant discovery action",settings.AllListeners&&All(Body()).OfType<TextBlock>().Any(t=>t.Text=="No listening ports")&&!All(Body()).OfType<Button>().Any(b=>AutomationProperties.GetName(b)=="Include custom executables and other local apps"));
-            empty.Error="Test scan failure";Rerender();Check("scan failure is distinct from a normal empty list",All(Body()).OfType<TextBlock>().Any(t=>t.Text=="Scan unavailable")&&!All(Body()).OfType<TextBlock>().Any(t=>t.Text=="No listening ports"));
+            empty.Error="Test scan failure";Rerender();Check("[SCANERROR] scan failure is distinct from a normal empty list",All(Body()).OfType<TextBlock>().Any(t=>t.Text=="Scan unavailable")&&!All(Body()).OfType<TextBlock>().Any(t=>t.Text=="No listening ports"));
         }finally{settings.AllListeners=false;settings.FontScale=font;typeof(WhatThePort.App.Panel).GetField("current",PrivateInstance).SetValue(panel,snapshot);ResizeWindow(width,height);Invoke("Navigate","list");}
     }
     static void CheckScaledPopup(string size){
@@ -241,7 +241,7 @@ public static class UiTests {
         Check("memory and CPU summary stay fixed while server rows scroll",summary.TranslatePoint(new Point(),window)==summaryAt&&scroll.VerticalOffset>0);
         Check("server rows have no redundant hover tooltips",Rows().All(r=>r.ToolTip==null&&All(r).OfType<FrameworkElement>().All(e=>e.ToolTip==null)));
         Click(Rows().First());
-        Check("server detail opens at the top after scrolling the list",Near(scroll.VerticalOffset,0));
+        Check("[SCROLL] server detail opens at the top after scrolling the list",Near(scroll.VerticalOffset,0));
         Check("detail keeps list size and position",PanelPlacement.PhysicalBounds(window)==initial);
         var expander=All(Body()).OfType<Expander>().Single();
         var chart=All(Body()).OfType<Chart>().First();
@@ -250,7 +250,7 @@ public static class UiTests {
         Check("project links open at the top after scrolling detail",Near(scroll.VerticalOffset,0));
         Check("links keep list size and position",PanelPlacement.PhysicalBounds(window)==initial);
         Click((Button)window.FindName("Back"));
-        Check("links Back returns to the originating detail",Title()=="menubar port monitor");
+        Check("[BACK] links Back returns to the originating detail",Title()=="menubar port monitor");
         Invoke("Navigate","list");Click(ByName("Settings (Ctrl+,)"));
         Check("settings keep list size and position",PanelPlacement.PhysicalBounds(window)==initial);
         var inputs=All(Body()).OfType<TextBox>().Take(4).ToArray();
@@ -264,16 +264,16 @@ public static class UiTests {
         Check("opacity preview affects only background",Near(((Border)window.FindName("PanelBackground")).Background.Opacity,.6)&&Near(window.Opacity,0)&&Near(inputs[0].Opacity,1));
         Invoke("ToggleSnooze");
         Check("snooze button exposes resume and expiry without losing draft input",(DateTime)Field("snoozeUntil")>DateTime.UtcNow&&Message().Contains("snoozed")&&inputs[0].Text=="9"&&ByName("Pause or resume resource notifications").Content.ToString().Contains("Resume alerts")&&ByName("Pause or resume resource notifications").Content.ToString().Contains(((DateTime)Field("snoozeUntil")).ToLocalTime().ToString("HH:mm")));
-        Invoke("ToggleSnooze");Check("snooze toggles off immediately",(DateTime)Field("snoozeUntil")<DateTime.UtcNow&&Message().Contains("resumed")&&ByName("Pause or resume resource notifications").Content.ToString()=="Snooze alerts for 1 hour");
+        Invoke("ToggleSnooze");Check("[SNOOZE] snooze toggles off immediately",(DateTime)Field("snoozeUntil")<DateTime.UtcNow&&Message().Contains("resumed")&&ByName("Pause or resume resource notifications").Content.ToString()=="Snooze alerts for 1 hour");
         Click(ByName("Discard changes"));Click(ByName("Settings (Ctrl+,)"));
         Check("cancel discards startup and opacity previews",All(Body()).OfType<System.Windows.Controls.Primitives.ToggleButton>().Single(t=>(string)t.Tag=="startup").IsChecked==false&&Near(((Border)window.FindName("PanelBackground")).Background.Opacity,1));
         Invoke("Navigate","list");
         double initialWidth=window.Width,initialHeight=window.Height;ResizeWindow(500,660);var larger=PanelPlacement.PhysicalBounds(window);
         Check("edge resize enlarges the panel",larger.Width>initial.Width&&larger.Height>=initial.Height);
         Click(Rows().First());Check("navigation preserves user-selected size",PanelPlacement.PhysicalBounds(window)==larger);
-        Click(ByName("Manage project links and copy local URL"));Press(Key.Escape);Check("links Escape returns to server detail",Title()=="menubar port monitor");
+        Click(ByName("Manage project links and copy local URL"));Press(Key.Escape);Check("[ESCAPE] links Escape returns to server detail",Title()=="menubar port monitor");
         Invoke("Navigate","list");ResizeWindow(initialWidth,initialHeight);PanelPlacement.Place(window,initialHeight,new Point(initial.Left,initial.Bottom),true,false,initialWidth);Layout();Invoke("RememberPosition");
-        Rows().First().Focus();scroll.ScrollToBottom();Layout();double offset=scroll.VerticalOffset;Rerender();Check("refresh preserves scroll even when the focused row is outside the viewport",offset>0&&Near(scroll.VerticalOffset,offset));
+        Rows().First().Focus();scroll.ScrollToBottom();Layout();double offset=scroll.VerticalOffset;Rerender();Check("[SCROLLKEEP] refresh preserves scroll even when the focused row is outside the viewport",offset>0&&Near(scroll.VerticalOffset,offset));
         foreach(var server in extras)snapshot.Servers.Remove(server);
         Rerender();
         typeof(WhatThePort.App.Panel).GetField("stopDetails",PrivateInstance).SetValue(panel,"Test server stopped.");
@@ -308,7 +308,7 @@ public static class UiTests {
     static void Invoke(string name,params object[] args){typeof(WhatThePort.App.Panel).GetMethod(name,PrivateInstance).Invoke(panel,args);}
     static void TrayEvent(IntPtr owner,int code){SendMessage(owner,0x8002,IntPtr.Zero,new IntPtr((1<<16)|code));Pump();}
     static void TrayLifetimeTests(int cycles){
-        // Replace the demo panel with isolated real preferences; never execute server actions.
+        // Isolated storage and startup registration.
         typeof(WhatThePort.App.Panel).GetField("closing",PrivateInstance).SetValue(panel,true);
         ((TrayIcon)Field("tray")).Dispose();((HwndSource)Field("notificationWindow")).Dispose();window.Close();
         string storage=Path.Combine(Path.GetTempPath(),"wtp-ui-"+Guid.NewGuid().ToString("N"));
@@ -368,6 +368,7 @@ public static class UiTests {
             LanguagePreviewTests(storage);
             ProjectLinkWorkflow(storage);
             RefreshDuringSave();
+            SelectionFlow();
             tray.Dispose();tray.Dispose();Check("tray disposal is idempotent",!tray.Visible);
         }finally{Registry.CurrentUser.DeleteSubKey(StartupRegistry(storage),false);if(Directory.Exists(storage))Directory.Delete(storage,true);}
     }
@@ -382,7 +383,7 @@ public static class UiTests {
         inputs[0].Text=storage+"/";
         inputs[1].Text="session-42";
         Click(ByName("Save project links"));
-        Check("a saved session with a trailing slash is available from detail",
+        Check("[SLASH] a saved session with a trailing slash is available from detail",
             All(Body()).OfType<TextBlock>().Any(t=>t.Text.Contains("session-42")));
 
         if(Title()=="Project links")Click((Button)window.FindName("Back"));
@@ -397,10 +398,70 @@ public static class UiTests {
         Click(ByName("Manage project links and copy local URL"));
         All(Body()).OfType<TextBox>().ElementAt(1).Text="retry-this";
         Click(ByName("Save project links"));
-        Check("a full link file preserves earlier sessions and keeps the edit open",
+        Check("[LIMIT] a full link file preserves earlier sessions and keeps the edit open",
             File.ReadAllText(file)==original && Title()=="Project links" && Message().Contains("limit") &&
             All(Body()).OfType<TextBox>().Any(t=>t.Text=="retry-this"));
         Invoke("Navigate","list");
+    }
+    static void WaitForUi(Func<bool> ready){
+        var clock=System.Diagnostics.Stopwatch.StartNew();
+        while(!ready()){
+            if(clock.ElapsedMilliseconds>10000)throw new TimeoutException("Server list did not update.");
+            Pump();Thread.Sleep(10);
+        }
+        Layout();
+    }
+    static void SelectionFlow(){
+        string fixture=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"wtp-tests.exe");
+        var start=new System.Diagnostics.ProcessStartInfo(fixture,"--changing-listener"){
+            UseShellExecute=false,CreateNoWindow=true,RedirectStandardInput=true,RedirectStandardOutput=true
+        };
+        using(var owned=System.Diagnostics.Process.Start(start)){
+            try{
+                string key=owned.Id+":"+owned.StartTime.ToUniversalTime().Ticks;
+                Func<int> readPort=delegate{
+                    var line=owned.StandardOutput.ReadLineAsync();
+                    if(!line.Wait(5000))throw new TimeoutException("Fixture listener did not start.");
+                    return Int32.Parse(line.Result);
+                };
+                Func<CheckBox> target=()=>All(Body()).OfType<CheckBox>().Single(c=>(string)c.Tag=="select-"+key);
+                Func<WhatThePort.Server> server=()=>((WhatThePort.Snapshot)Field("current")).Servers.Single(s=>s.Key==key);
+                Action refresh=delegate{
+                    System.Threading.Tasks.Task scan=null;
+                    window.Dispatcher.BeginInvoke(new Action(delegate{scan=panel.Refresh();}));
+                    WaitForUi(()=>scan!=null && scan.IsCompleted);
+                    scan.GetAwaiter().GetResult();
+                };
+                int port=readPort();
+                refresh();
+                if(server().Port!=port)throw new InvalidOperationException("Fixture identity mismatch.");
+                Click(ByName("Select servers to stop (C)"));
+                target().IsChecked=true;Click(target());
+                if(target().IsChecked!=true)throw new InvalidOperationException("Fixture was not selected.");
+                owned.StandardInput.WriteLine("change");
+                int changed=readPort();
+                refresh();
+                if(server().Port!=changed || target().IsChecked!=false)
+                    throw new InvalidOperationException("FAIL [SELECT] refresh retained a selection after a port change.");
+                Check("[SELECT] refresh clears a changed listener",changed!=port);
+                target().IsChecked=true;Click(target());
+                var selection=(HashSet<string>)Field("selected");
+                var tree=server().Processes;
+                if(owned.HasExited || !selection.SetEquals(new[]{key}) || tree.Count!=1 || tree[0].Identity!=key)
+                    throw new InvalidOperationException("Only the owned test listener may be selected.");
+                owned.StandardInput.WriteLine("change");
+                int latest=readPort();
+                var stop=ByName("Stop selected server process trees");
+                if(!stop.IsEnabled || latest==changed)throw new InvalidOperationException("Fixture did not change.");
+                bool submitted=false;
+                window.Dispatcher.BeginInvoke(new Action(delegate{Click(stop);submitted=true;}));
+                WaitForUi(()=>submitted && !(bool)Field("acting"));
+                Check("[RECHECK] stale selection cannot stop the new listener",
+                    !owned.HasExited && server().Port==latest && Rows().Any(row=>(string)row.Tag=="server-"+key));
+            }finally{
+                if(!owned.HasExited){owned.StandardInput.Close();if(!owned.WaitForExit(3000)){owned.Kill();owned.WaitForExit(3000);}}
+            }
+        }
     }
     static void RefreshDuringSave(){
         var listener=new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback,0);
@@ -421,7 +482,7 @@ public static class UiTests {
                 Thread.Sleep(10);
             }
             Layout();
-            Check("saving the listener filter during a scan displays the test listener without another timer tick",
+            Check("[INFLIGHT] saving the listener filter during a scan displays the test listener without another timer tick",
                 pending!=null && pending.Status==System.Threading.Tasks.TaskStatus.RanToCompletion && All(Body()).OfType<TextBlock>().Any(t=>t.Text==":"+port));
         } finally {listener.Stop();}
     }
@@ -444,7 +505,7 @@ public static class UiTests {
         Click(ByName("Settings (Ctrl+,)"));
         Check("old startup target offers explicit rebind and identifies the registered file",AutomationProperties.GetHelpText(ByName("Use this version at sign-in")).Contains("WhatThePort-v0.0.0.exe"));
         Click(ByName("Save preferences"));
-        Check("unrelated save leaves previous startup executable registered",WhatThePort.StartupRegistration.UsesExecutable(older,StartupRegistry(storage)));
+        Check("[REBIND] unrelated save leaves previous startup executable registered",WhatThePort.StartupRegistration.UsesExecutable(older,StartupRegistry(storage)));
         Click(ByName("Settings (Ctrl+,)"));Click(ByName("Use this version at sign-in"));Click(ByName("Discard changes"));
         Check("discard leaves previous startup executable registered",WhatThePort.StartupRegistration.UsesExecutable(older,StartupRegistry(storage)));
         Click(ByName("Settings (Ctrl+,)"));Click(ByName("Use this version at sign-in"));Click(ByName("Save preferences"));
@@ -470,7 +531,7 @@ public static class UiTests {
         Check("preview never saves or changes active monitoring settings",File.ReadAllText(preferences)==saved&&((WhatThePort.Settings)Field("settings")).Language=="ko"&&((WhatThePort.Settings)Field("settings")).Cleanup=="Off");
         CaptureVisual((FrameworkElement)window.Content,"settings-language-preview-en");
         ChooseLanguage("한국어");ChooseLanguage("English");
-        Check("repeated language previews preserve draft values",All(Body()).OfType<TextBox>().First().Text=="unfinished");
+        Check("[DRAFT] repeated language previews preserve draft values",All(Body()).OfType<TextBox>().First().Text=="unfinished");
         window.Hide();Invoke("SuspendWindow");panel.ShowFromLaunch();Layout();
         Check("hiding settings preserves the preview and draft",Title()=="Settings"&&All(Body()).OfType<TextBox>().First().Text=="unfinished");
         Click(ByName("Discard changes"));Check("Cancel restores Korean without saving preview",ByName("설정 (Ctrl+,)")!=null&&String.Equals(window.Language.IetfLanguageTag,"ko-KR",StringComparison.OrdinalIgnoreCase)&&File.ReadAllText(preferences)==saved);
@@ -508,7 +569,7 @@ public static class UiTests {
             serviceType.GetMethod("ShowToolTip",PrivateInstance).Invoke(service,new object[]{owner,false});Pump();
             var tip=(ToolTip)serviceType.GetProperty("CurrentToolTip",PrivateInstance).GetValue(service,null);
             Body().Children.Remove(owner);Layout();Pump();tip.UpdateLayout();
-            Check("automatic tooltip retains dark wrapping style when refresh removes its owner",tip.MaxWidth==340&&Visuals(tip).OfType<TextBlock>().Any(t=>t.TextWrapping==TextWrapping.Wrap));
+            Check("[TOOLTIP] automatic tooltip retains dark wrapping style when refresh removes its owner",tip.MaxWidth==340&&Visuals(tip).OfType<TextBlock>().Any(t=>t.TextWrapping==TextWrapping.Wrap));
             CaptureVisual(tip,"tooltip-after-refresh");
         }finally{serviceType.GetMethod("DismissToolTips",PrivateInstance).Invoke(service,null);Body().Children.Remove(owner);Pump();}
     }
@@ -522,7 +583,7 @@ public static class UiTests {
         window.Hide();panel=new WhatThePort.App.Panel(true,false,null,"en");window=panel.Window;window.Opacity=0;
         var deactivate=typeof(WhatThePort.App.Panel).GetMethod("OnDeactivated",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance);
         panel.ShowFromLaunch();Layout();deactivate.Invoke(panel,new object[]{window,EventArgs.Empty});
-        Check("explicit launch remains visible if another window takes focus",window.IsVisible);
+        Check("[LAUNCH] explicit launch remains visible if another window takes focus",window.IsVisible);
         var mouse=new MouseButtonEventArgs(Mouse.PrimaryDevice,0,MouseButton.Left){RoutedEvent=Mouse.PreviewMouseDownEvent};window.RaiseEvent(mouse);
         deactivate.Invoke(panel,new object[]{window,EventArgs.Empty});
         Check("normal auto-hide resumes after user interaction",!window.IsVisible);
@@ -534,7 +595,7 @@ public static class UiTests {
         using(var icon=System.Drawing.Icon.ExtractAssociatedIcon(typeof(WhatThePort.App.Panel).Assembly.Location))using(var bitmap=icon.ToBitmap()){
             bool gold=false;
             for(int y=0;y<bitmap.Height;y++)for(int x=0;x<bitmap.Width;x++){var pixel=bitmap.GetPixel(x,y);if(pixel.A==255&&pixel.R==255&&pixel.G==194&&pixel.B==91)gold=true;}
-            Check("executable has branded Windows file icon",gold);
+            Check("[ICON] executable has branded Windows file icon",gold);
         }
         var heading=(TextBlock)window.FindName("Title");string original=heading.Text;
         Check("home heading identifies the app",original=="What the Port"&&window.Title==original);
@@ -557,10 +618,10 @@ public static class UiTests {
         Click(ByName("Select servers to stop (C)"));
         var cleanup=All(Body()).OfType<Grid>().First(g=>(g.Tag as string)=="row-"+snapshot.Servers[0].Key);
         double[] y=cleanup.Children.OfType<FrameworkElement>().Where(e=>Grid.GetColumn(e)>0).Select(e=>e.TranslatePoint(new Point(),window).X).ToArray();
-        Check("list and cleanup columns retain identical positions",x.Length==y.Length&&x.Zip(y,(a,b)=>Near(a,b)).All(equal=>equal));
+        Check("[COLUMNS] list and cleanup columns retain identical positions",x.Length==y.Length&&x.Zip(y,(a,b)=>Near(a,b)).All(equal=>equal));
         var checkbox=cleanup.Children.OfType<CheckBox>().Single();
         var cleanupPort=cleanup.Children.OfType<TextBlock>().Single(e=>e.Text==":"+snapshot.Servers[0].Port);
-        Check("shield and checkbox centers align with port numbers",Near(markerCenter,portCenter)&&
+        Check("[ALIGN] shield and checkbox centers align with port numbers",Near(markerCenter,portCenter)&&
             Near(Displayed(checkbox).Top+Displayed(checkbox).Height/2,Displayed(cleanupPort).Top+Displayed(cleanupPort).Height/2));
         var protectedBox=All(Body()).OfType<CheckBox>().First();
         Check("protected checkbox explains why without enabling stop",!protectedBox.IsEnabled&&ToolTipService.GetShowOnDisabled(protectedBox)&&AutomationProperties.GetHelpText(protectedBox).Contains("parent process"));
@@ -627,7 +688,7 @@ public static class UiTests {
         for(int i=0;i<30;i++){var focused=Keyboard.FocusedElement as UIElement;if(focused==null)break;visited.Add(focused);focused.MoveFocus(new TraversalRequest(FocusNavigationDirection.Next));}
         Check("Tab traversal reaches server rows and footer",visited.Contains(Rows().First())&&visited.Contains(ByName("Select servers to stop (C)"))&&visited.Contains(ByName("Settings (Ctrl+,)")));
         Press(Key.C);var check=All(Body()).OfType<CheckBox>().First();check.Focus();bool before=check.IsChecked==true;Press(Key.Space);
-        Check("Space toggles cleanup selection",All(Body()).OfType<CheckBox>().First().IsChecked!=before);
+        Check("[SPACE] Space toggles cleanup selection",All(Body()).OfType<CheckBox>().First().IsChecked!=before);
         Press(Key.Escape);Rows().First().Focus();
     }
     static void CheckNames(string label){
@@ -664,7 +725,7 @@ public static class UiTests {
         var upper=new Rect(-900,64,440,460);
         var upperLarge=PanelPlacement.Calculate(leftMonitor,new Size(560,720),upper,12,true);
         var upperSmall=PanelPlacement.Calculate(leftMonitor,new Size(344,460),upperLarge,12,true);
-        Check("top anchor respects negative monitor origin and top taskbar",Near(upperLarge.Top,upper.Top)&&Near(upperSmall.Top,upper.Top));
+        Check("[ANCHOR] top anchor respects negative monitor origin and top taskbar",Near(upperLarge.Top,upper.Top)&&Near(upperSmall.Top,upper.Top));
         var topClamped=PanelPlacement.Calculate(shortWork,new Size(560,720),new Rect(40,80,344,460),12,true);
         Check("top anchor clamps to short work area",shortWork.Contains(topClamped)&&Near(topClamped.Top,12)&&Near(topClamped.Bottom,628));
         var sideTaskbar=new Rect(60,0,1220,720);

@@ -13,6 +13,7 @@ namespace WhatThePort {
             var identities=new HashSet<string>(selected.Processes.Select(p=>p.Identity));
             return identities.Count>0 && identities.SetEquals(live.Processes.Select(p=>p.Identity));
         }
+        [Obsolete("Use StopDetailed and distinguish listener exit from child failures.")]
         public static List<string> Stop(Server server) {
             return StopDetailed(server,Native.Stop).Errors;
         }

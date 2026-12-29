@@ -15,11 +15,12 @@ public static class CoreTests {
     static int passed,failed;
     static string temp;
     public static int Main(string[] args) {
+        if(args.Length==1&&args[0]=="--changing-listener")return ChangingListener();
         if(args.Length>0&&args[0]=="--fixture")return Fixture(args.Length>1?Int32.Parse(args[1]):0);
         if(args.Length>0&&args[0]=="--client-fixture")return ClientFixture(Int32.Parse(args[1]));
         if(args.Length>0&&args[0]=="--store-writer")return StoreWriter(args);
         temp=Path.Combine(Path.GetTempPath(),"wtp-tests-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(temp);
-        try{ResourceTests();Units();TreeProperties();ConnectionTests();CleanupProperties();StartupTests();StorageRegressions();SecurityLogTests();ConcurrentLinks();Integration();ChildConnectionIntegration();ForceIntegration();}catch(Exception e){failed++;Console.WriteLine("FAIL unexpected: "+e);}
+        try{ResourceTests();Units();TreeProperties();ConnectionTests();CleanupProperties();StartupTests();StorageRegressions();SecurityLogTests();ConcurrentLinks();TerminalFlow();Integration();ChildConnectionIntegration();ForceIntegration();}catch(Exception e){failed++;Console.WriteLine("FAIL unexpected: "+e);}
         finally{if(Directory.Exists(temp))Directory.Delete(temp,true);}
         Console.WriteLine("\n"+passed+" passed, "+failed+" failed");return failed==0?0:1;
     }
@@ -54,9 +55,9 @@ public static class CoreTests {
             using(var absent=Registry.CurrentUser.OpenSubKey(registryPath))Check("startup defaults off without creating registry keys or folders",absent==null&&!Directory.Exists(folder)&&!StartupRegistration.IsEnabled(folder,registryPath));
             StartupRegistration.Set(true,executable,folder,registryPath);
             using(var key=Registry.CurrentUser.OpenSubKey(registryPath))Check("startup stores a quoted REG_SZ background command",(string)key.GetValue("What the Port")==command&&key.GetValueKind("What the Port")==RegistryValueKind.String);
-            Check("startup registration must not create an lnk file",StartupRegistration.IsEnabled(folder,registryPath)&&!Directory.Exists(folder));
+            Check("[SHORTCUT] startup registration must not create an lnk file",StartupRegistration.IsEnabled(folder,registryPath)&&!Directory.Exists(folder));
             long written=RegistryWriteTime(registryPath);Thread.Sleep(30);StartupRegistration.Set(true,executable,folder,registryPath);
-            Check("unchanged startup does not rewrite its registry value",RegistryWriteTime(registryPath)==written);
+            Check("[IDEMPOTENT] unchanged startup does not rewrite its registry value",RegistryWriteTime(registryPath)==written);
             StartupRegistration.Set(true,executable.ToUpperInvariant(),folder,registryPath);Check("Windows path casing alone does not rewrite startup",RegistryWriteTime(registryPath)==written);
             string moved=Path.Combine(temp,"moved app.exe");File.WriteAllText(moved,"fixture");
             Check("startup distinguishes the old download from the current executable",StartupRegistration.UsesExecutable(executable,registryPath)&&!StartupRegistration.UsesExecutable(moved,registryPath));
@@ -195,7 +196,7 @@ public static class CoreTests {
             bool rejected;
             try{rejected=(force?ProcessControl.ForceStopDetailed(future,unexpected):ProcessControl.StopDetailed(future,unexpected)).Errors.Count==1;}
             catch(InvalidOperationException){rejected=false;}
-            Check((force?"forced":"normal")+" stop rejects a future scan",rejected);
+            Check("[CLOCK] "+(force?"forced":"normal")+" stop rejects a future scan",rejected);
         }
     }
     static void ThrowsIo(string name,Action action){try{action();Check(name,false);}catch(IOException){Check(name,true);}}
@@ -213,7 +214,7 @@ public static class CoreTests {
         string[] infrastructure={"wmux","cagent","docker","dockerd","docker desktop","com.docker.backend","com.docker.proxy","containerd","boiler-ops-agent"};
         var variants=from name in infrastructure from suffix in new[]{"",".exe",".EXE"} from casing in new[]{name,name.ToUpperInvariant()} select casing+suffix;
         var unprotected=variants.Where(name=>!Policy.IsProtectedName(name)||Policy.IsCriticalName(name)).ToArray();
-        Check("infrastructure protection survives casing and executable suffix; mismatches "+String.Join(", ",unprotected),unprotected.Length==0);
+        Check("[INFRA] [DOCKER] infrastructure protection survives casing and executable suffix; mismatches "+String.Join(", ",unprotected),unprotected.Length==0);
         var all=new Dictionary<int,ProcessNode>{{1,new ProcessNode{Pid=1,Name="powershell"}},{2,new ProcessNode{Pid=2,Parent=1,Name="node"}},{3,new ProcessNode{Pid=3,Parent=2,Name="worker"}},{4,new ProcessNode{Pid=4,Parent=2,Name="python"}},{5,new ProcessNode{Pid=5,Parent=4,Name="worker"}},{6,new ProcessNode{Pid=6,Parent=2,Name="postgres"}}};
         var tree=Policy.Tree(2,all,new HashSet<int>{2,4});
         Check("tree excludes shell, separate listener and protected database",tree.Select(p=>p.Pid).SequenceEqual(new[]{2,3}));
@@ -248,7 +249,7 @@ public static class CoreTests {
             File.WriteAllText(settingsFile,damaged);
             Check("unreadable or invalid settings use safe defaults",damagedStore.LoadSettings().Cleanup=="Off"&&damagedStore.LastError!=null);
             ThrowsIo("automatic settings save refuses to replace damaged input",()=>damagedStore.SaveSettings(settings));
-            Check("damaged settings survive automatic save",File.ReadAllText(settingsFile)==damaged);
+            Check("[PREFERENCES] damaged settings survive automatic save",File.ReadAllText(settingsFile)==damaged);
             damagedStore.SaveSettings(settings,repair:true);
             Check("explicit repair saves settings and keeps original bytes",damagedStore.LoadSettings().Cleanup==settings.Cleanup&&File.ReadAllText(Directory.GetFiles(damagedStore.Root,"settings.json.recovery-*.bak").Single())==damaged);
         }
@@ -262,9 +263,9 @@ public static class CoreTests {
         var called=new List<int>();
         ProcessControl.StopNode partial=delegate(ProcessNode node,out string error){called.Add(node.Pid);error=node.Pid==11?"Access denied":null;return error==null;};
         var result=ProcessControl.StopDetailed(server,partial);
-        Check("partial stop retains root success and child error",result.ListenerStopped&&result.Stopped==1&&result.Errors.Count==1&&result.Errors[0].Contains("worker (11)"));
+        Check("[PARTIAL] partial stop retains root success and child error",result.ListenerStopped&&result.Stopped==1&&result.Errors.Count==1&&result.Errors[0].Contains("worker (11)"));
         called.Clear();result=ProcessControl.StopDetailed(server,delegate(ProcessNode node,out string error){called.Add(node.Pid);error="Denied";return false;});
-        Check("root failure never attempts descendants",!result.ListenerStopped&&result.Stopped==0&&called.SequenceEqual(new[]{10}));
+        Check("[OUTCOME] root failure never attempts descendants",!result.ListenerStopped&&result.Stopped==0&&called.SequenceEqual(new[]{10}));
         server.Processes[1].Name="docker";called.Clear();result=ProcessControl.StopDetailed(server,partial);
         Check("protected child is skipped with a recorded reason count",result.ListenerStopped&&result.Skipped==1&&result.Errors.Count==0&&called.SequenceEqual(new[]{10}));
         server.Processes[0].Name="wmux";called.Clear();result=ProcessControl.StopDetailed(server,partial);
@@ -296,7 +297,7 @@ public static class CoreTests {
             try{
                 Ready(first);Ready(second);gate.Set();bool ended=first.WaitForExit(15000)&&second.WaitForExit(15000);
                 Check("two processes complete link saves without I/O failures",ended&&first.ExitCode==0&&second.ExitCode==0);
-                var links=store.LoadLinks();Check("two processes preserve every independent link update",links.Count==41&&Enumerable.Range(4000,20).Concat(Enumerable.Range(5000,20)).All(port=>links.Any(l=>l.Port==port)));
+                var links=store.LoadLinks();Check("[CONCURRENT] two processes preserve every independent link update",links.Count==41&&Enumerable.Range(4000,20).Concat(Enumerable.Range(5000,20)).All(port=>links.Any(l=>l.Port==port)));
             }finally{foreach(var process in new[]{first,second})if(!process.HasExited){process.Kill();process.WaitForExit(3000);}}
         }
     }
@@ -306,7 +307,7 @@ public static class CoreTests {
         Check("invalid stored links are ignored without discarding validation errors",store.LoadLinks().Count==0&&store.LastError!=null);
         bool safe=false;try{safe=store.LinkFor(new Server{Port=3000,Folder=temp})==null;}catch(NullReferenceException){}Check("null stored folder cannot crash link lookup",safe);
         string before=File.ReadAllText(file);ThrowsIo("saving refuses to overwrite invalid stored records",()=>store.SaveLink(new ProjectLink{Folder=temp,Port=3001}));Check("invalid link file survives a refused save",File.ReadAllText(file)==before);
-        File.WriteAllText(file,"{broken");ThrowsIo("saving refuses to replace unreadable link JSON",()=>store.SaveLink(new ProjectLink{Folder=temp,Port=3001}));Check("unreadable link JSON is preserved",File.ReadAllText(file)=="{broken");
+        File.WriteAllText(file,"{broken");ThrowsIo("saving refuses to replace unreadable link JSON",()=>store.SaveLink(new ProjectLink{Folder=temp,Port=3001}));Check("[BROKENLINK] unreadable link JSON is preserved",File.ReadAllText(file)=="{broken");
     }
     static void SecurityLogTests(){
         string root=Path.Combine(temp,"security-log"),file=Path.Combine(root,"security.log");
@@ -336,7 +337,7 @@ public static class CoreTests {
                 first.Refresh();
                 Check("native metrics agree with Framework for the owned fixture",sampledStart.Kind==DateTimeKind.Utc&&Native.SameStart(sampledStart,first.StartTime.ToUniversalTime())&&sampledMemory>=16*1024*1024&&Math.Abs(sampledMemory-first.WorkingSet64)<4*1024*1024&&Math.Abs(sampledCpu-first.TotalProcessorTime.TotalMilliseconds)<100);
                 Check("unavailable process cannot provide a valid sample",!Native.SampleProcess(0,out sampledStart,out sampledCpu,out sampledMemory)&&sampledMemory==0&&sampledCpu==0&&sampledStart==default(DateTime));
-                Check("cwd resolves without reading environment",String.Equals(Native.CurrentDirectory(first.Id).TrimEnd('\\'),temp.TrimEnd('\\'),StringComparison.OrdinalIgnoreCase));
+                Check("[DIRECTORY] cwd resolves without reading environment",Native.CurrentDirectory(first.Id,first.StartTime.ToUniversalTime().AddTicks(1))==null && String.Equals(Native.CurrentDirectory(first.Id,first.StartTime.ToUniversalTime()).TrimEnd('\\'),temp.TrimEnd('\\'),StringComparison.OrdinalIgnoreCase));
                 var sockets=Native.Sockets();Check("native IPv4 listener detected",sockets.Any(s=>s.Pid==first.Id&&s.Port==ports[0]&&s.State==2));
                 Check("native IPv6 listener detected",sockets.Any(s=>s.Pid==first.Id&&s.Port==ports[1]&&s.State==2&&s.Address=="::1"));
                 var scanner=new Scanner();var config=new Settings();var snap=scanner.Scan(config);var server=snap.Servers.Single(s=>s.Processes[0].Pid==first.Id);
@@ -359,10 +360,10 @@ public static class CoreTests {
                 var node=server.Processes[0];var stale=new ProcessNode{Pid=node.Pid,Name=node.Name,Started=node.Started.AddSeconds(-1)};string error;
                 Check("real process PID mismatch refuses termination",!Native.Stop(stale,out error)&&!first.HasExited);
                 var self=new ProcessNode{Pid=Process.GetCurrentProcess().Id,Name="wtp-tests",Started=Process.GetCurrentProcess().StartTime.ToUniversalTime()};Check("own process cannot be stopped",!Native.Stop(self,out error));
-                server.Protected=true;Check("protected server stop refused",ProcessControl.Stop(server).Count>0&&!first.HasExited);server.Protected=false;
-                server.SampledAt=DateTime.UtcNow.AddMinutes(-1);Check("stale process stop refused",ProcessControl.Stop(server).Count>0&&!first.HasExited);server.SampledAt=DateTime.UtcNow;
-                Check("owned test server stops",ProcessControl.Stop(server).Count==0);
-                Check("stop waits for exit before immediate refresh",!scanner.Scan(config).Servers.Any(s=>s.Key==server.Key));
+                server.Protected=true;Check("protected server stop refused",ProcessControl.StopDetailed(server,Native.Stop).Errors.Count>0&&!first.HasExited);server.Protected=false;
+                server.SampledAt=DateTime.UtcNow.AddMinutes(-1);Check("stale process stop refused",ProcessControl.StopDetailed(server,Native.Stop).Errors.Count>0&&!first.HasExited);server.SampledAt=DateTime.UtcNow;
+                Check("owned test server stops",ProcessControl.StopDetailed(server,Native.Stop).Errors.Count==0);
+                Check("[EXIT] stop waits for exit before immediate refresh",first.HasExited && !scanner.Scan(config).Servers.Any(s=>s.Key==server.Key));
                 first.WaitForExit(3000);Check("fixture actually exited",first.HasExited);
                 Check("unselected fixture preserved",!second.HasExited);Check("stopped listener disappeared",!Native.Sockets().Any(s=>s.State==2&&s.Pid==first.Id));
                 Check("scanner removes exited server",!scanner.Scan(config).Servers.Any(s=>s.Key==server.Key));
@@ -418,6 +419,44 @@ public static class CoreTests {
                 Check("manual force leaves descendants and other fixtures running",!other.HasExited);
             }finally{foreach(var process in new[]{fixture,other})if(!process.HasExited){process.Kill();process.WaitForExit(3000);}}
         }
+    }
+    static void TerminalFlow(){
+        string folder=Path.Combine(temp,"Local project [A] & O'Brien");
+        Directory.CreateDirectory(folder);
+        var start=Launchers.TerminalStartInfo(folder,"PowerShell",null);
+        if(start.UseShellExecute || start.Arguments.Contains(folder) || !Path.IsPathRooted(start.FileName))
+            throw new InvalidOperationException("Terminal launch did not separate the project path from the command.");
+        start.CreateNoWindow=true;
+        start.EnvironmentVariables["WTP_TEST_PROJECT"]=folder;
+        start.RedirectStandardInput=start.RedirectStandardOutput=start.RedirectStandardError=true;
+        if(start.Arguments.IndexOf("-NoProfile",StringComparison.OrdinalIgnoreCase)<0)start.Arguments="-NoProfile "+start.Arguments;
+        using(var child=Process.Start(start)){
+            var output=child.StandardOutput.ReadToEndAsync();
+            var errors=child.StandardError.ReadToEndAsync();
+            try{
+                child.StandardInput.WriteLine("[Console]::WriteLine('WTP_MATCH=' + ((Get-Location).ProviderPath -eq $env:WTP_TEST_PROJECT))");
+                child.StandardInput.WriteLine("exit");
+                child.StandardInput.Close();
+                if(!child.WaitForExit(10000))throw new TimeoutException("PowerShell did not finish.");
+                Check("[TERM] terminal opens the literal project directory",
+                    ProjectLink.SameFolder(folder,start.WorkingDirectory) && child.ExitCode==0 &&
+                    String.IsNullOrWhiteSpace(errors.Result) && output.Result.Contains("WTP_MATCH=True"));
+            } finally {if(!child.HasExited){child.Kill();child.WaitForExit(3000);}}
+        }
+    }
+    static int ChangingListener(){
+        TcpListener listener=null;
+        try{
+            do{
+                var next=new TcpListener(IPAddress.Loopback,0);
+                next.Start();
+                if(listener!=null)listener.Stop();
+                listener=next;
+                Console.WriteLine(((IPEndPoint)listener.LocalEndpoint).Port);
+                Console.Out.Flush();
+            }while(Console.ReadLine()=="change");
+        }finally{if(listener!=null)listener.Stop();}
+        return 0;
     }
     static int Fixture(int outboundPort){
         var ipv4=new TcpListener(IPAddress.Loopback,0);var ipv6=new TcpListener(IPAddress.IPv6Loopback,0);ipv6.Server.DualMode=false;

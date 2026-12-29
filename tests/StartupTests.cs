@@ -63,7 +63,7 @@ public static class StartupTests {
                         if(server.History.Count<3||server.History.Max(s=>s.Memory)-server.History.Min(s=>s.Memory)<4*Format.MB)throw new InvalidOperationException("The controlled listener did not accumulate changing measurements.");
                         if(charts.Count!=2||charts.Any(c=>c.Samples.Count!=server.History.Count||c.Samples.Last().At!=server.History.Last().At||c.Samples.Last().Memory!=server.Memory))throw new InvalidOperationException("Visible charts did not receive the latest periodic measurements.");
                         Console.WriteLine("PASS live charts: "+args[0]+"; timer adds changing listener measurements to both visible charts");
-                        Console.WriteLine("PASS real startup: "+args[0]+"; initial and periodic scans succeeded; panel remains visible");
+                        Console.WriteLine("PASS [DISPATCH] real startup: "+args[0]+"; initial and periodic scans succeeded; panel remains visible");
                         observer.Stop();panel.Quit();
                     }
                 }catch(Exception e){Console.Error.WriteLine("FAIL real startup: "+e);exitCode=1;observer.Stop();panel.Quit();}

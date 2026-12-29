@@ -49,7 +49,7 @@ try {
     if ($null -ne (Visible-Window $primary.Id)) { throw 'Background startup opened a panel.' }
     Check-Secondary (Start-Fixture 'downloaded-copy' -Background)
     if ($null -ne (Visible-Window $primary.Id)) { throw 'Background relaunch unexpectedly opened a panel.' }
-    Write-Output 'PASS startup: repeated background launch stays in tray'
+    Write-Output 'PASS [BACKGROUND] startup: repeated background launch stays in tray'
 
     Check-Secondary (Start-Fixture 'downloaded-copy')
     $window = $null

@@ -34,4 +34,4 @@ if([WhatThePort.StartupRegistration]::Executable -ne (Join-Path $installRoot 'Wh
 if([WhatThePort.StartupRegistration]::Folder -ne [Environment]::GetFolderPath('Startup')){throw 'Installer legacy migration folder is wrong.'}
 if($script:legacy -ne 0){throw 'Installer must not create a Startup shortcut.'}
 if($script:loaded -ne (Join-Path $installRoot 'WhatThePort.Core.dll')){throw 'Installer must use its installed Core.'}
-Write-Output 'PASS installer startup delegates to shared registration without touching the real profile'
+Write-Output 'PASS [INSTALL] installer startup delegates to shared registration without touching the real profile'

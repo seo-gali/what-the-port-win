@@ -50,7 +50,7 @@ for(const route of ['/','/guide.html','/license.html']){
  await navigate(route,390,844);
  check(route+' is readable without JavaScript',await evaluate('document.querySelector("main").innerText.trim().length>300 && document.querySelectorAll("h1").length===1 && !!document.querySelector("main a[href]")'));
  const expected=publicBase+(route==='/'?'':route.slice(1));
- check(route+' has one canonical URL',await evaluate(`[...document.querySelectorAll('link[rel="canonical"]')].length===1 && document.querySelector('link[rel="canonical"]').href===${JSON.stringify(expected)}`));
+ check('[CANONICAL] '+route+' has one canonical URL',await evaluate(`[...document.querySelectorAll('link[rel="canonical"]')].length===1 && document.querySelector('link[rel="canonical"]').href===${JSON.stringify(expected)}`));
  check(route+' permits indexing and link following',await evaluate(`![...document.querySelectorAll('meta[name]')].some(m=>/^(robots|googlebot)$/i.test(m.name)&&/(?:noindex|nofollow|none)/i.test(m.content))`));
 }
 await call('Emulation.setScriptExecutionDisabled',{value:false});
@@ -142,7 +142,7 @@ for (const width of [1440,390]) {
 }
 await navigate('/#features',1440,900);
 await evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
-check('direct anchor URL selects matching navigation',await evaluate('document.querySelector("#main-nav [aria-current]")?.hash==="#features"'));
+check('[NAV] direct anchor URL selects matching navigation',await evaluate('document.querySelector("#main-nav [aria-current]")?.hash==="#features"'));
 await navigate('/',390,844);
 await key('Tab','Tab',9);check('first keyboard stop is skip link',await evaluate('document.activeElement.classList.contains("skip-link")'));
 await key('Enter','Enter',13);check('skip link moves to main',await evaluate('document.activeElement.id === "main"'));
@@ -218,7 +218,7 @@ const probeOrigin='http://127.0.0.1:'+policyFixture.address().port;
 async function visitPolicyProbe(route){await call('Page.navigate',{url:probeOrigin+route});for(let attempt=0;attempt<30;attempt++){await new Promise(r=>setTimeout(r,50));if(await evaluate('location.pathname==='+JSON.stringify(route)+' && document.readyState === "complete"'))return;}throw Error('Policy probe navigation timed out');}
 try{
  await visitPolicyProbe('/control');check('CSP control permits the harmless inline probe',await evaluate('window.inlineProbe===true'));
- await visitPolicyProbe('/protected');check('shipped meta CSP blocks inline script without preview headers',await evaluate('window.inlineProbe!==true'));
+ await visitPolicyProbe('/protected');check('[CSP] shipped meta CSP blocks inline script without preview headers',await evaluate('window.inlineProbe!==true'));
  const rejected=await evaluate("fetch('http://localhost:"+policyFixture.address().port+"/blocked-fetch').then(()=>false,()=>true)");check('shipped meta CSP prevents cross-origin network requests',rejected&&forbiddenRequests===0);
  await evaluate('document.forms[0].requestSubmit()');await new Promise(r=>setTimeout(r,100));check('shipped meta CSP blocks form submission',forbiddenRequests===0&&await evaluate('location.pathname==="/protected"'));
 }finally{await call('Page.navigate',{url:'about:blank'});await new Promise(resolve=>{policyFixture.close(resolve);policyFixture.closeAllConnections();});}
@@ -249,7 +249,7 @@ try{
   else if(name.includes('/images/'))check('browser refuses modified image before assigning src',ready===false&&await evaluate('!document.querySelector(".server-art").hasAttribute("src")&&!!document.querySelector("[role=alert]")'));
   else if(name.endsWith('.ttf'))check('browser refuses modified font before FontFace parsing',ready===false&&await evaluate('![...document.fonts].some(f=>f.family==="WtpGeist"&&f.weight==="400")'));
   else if(name.endsWith('.json'))check('browser refuses a manifest with changed bytes',ready===false&&await evaluate('![...document.querySelectorAll("[data-resource-src]")].some(i=>i.hasAttribute("src"))'));
-  else if(name.endsWith('.js'))check('SRI refuses modified JavaScript',ready===true&&await evaluate('window.unverifiedScriptRan!==true&&!document.documentElement.classList.contains("js")'));
+  else if(name.endsWith('.js'))check('[RESOURCE] SRI refuses modified JavaScript',ready===true&&await evaluate('window.unverifiedScriptRan!==true&&!document.documentElement.classList.contains("js")'));
   else check('SRI refuses modified CSS',ready===true&&await evaluate('getComputedStyle(document.documentElement).getPropertyValue("--unverified-css").trim()===""&&getComputedStyle(document.body).fontFamily!=="WtpGeist"'));
  }
 }finally{await call('Page.navigate',{url:'about:blank'});await new Promise(resolve=>{resourceFixture.close(resolve);resourceFixture.closeAllConnections();});}
@@ -264,7 +264,7 @@ check('ZIP endpoint returns an attachment',(await fetch(base+'/downloads/WhatThe
 const {createHash}=await import('node:crypto');
 const archive=Buffer.from(await(await fetch(base+'/downloads/WhatThePort-Windows-x64.zip')).arrayBuffer());
 const checksum=await(await fetch(base+'/downloads/SHA256SUMS.txt')).text();
-check('download matches published SHA-256',checksum.startsWith(createHash('sha256').update(archive).digest('hex')));
+check('[CHECKSUM] download matches published SHA-256',checksum.startsWith(createHash('sha256').update(archive).digest('hex')));
 const exeResponse=await fetch(base+'/downloads/WhatThePort.exe');
 const executable=Buffer.from(await exeResponse.arrayBuffer());
 const exeInfo=await(await fetch(base+'/downloads/EXE-INFO.json')).json();
@@ -273,7 +273,7 @@ check('EXE endpoint returns an executable attachment',exeResponse.ok&&exeRespons
 check('standalone EXE matches checksum and published information',exeInfo.executable.sha256===createHash('sha256').update(executable).digest('hex')&&exeInfo.executable.bytes===executable.length&&checksum.includes(exeInfo.executable.sha256+'  '+exeDownloadName));
 await navigate('/',390,844);
 check('homepage primary downloads use standalone EXE',await evaluate('[...document.querySelectorAll("main a.button[download]")].length===2 && [...document.querySelectorAll("main a.button[download]")].every(a=>a.getAttribute("href")==="downloads/WhatThePort.exe")'));
-check('homepage EXE download names include the release version',await evaluate(`[...document.querySelectorAll('main a.button[download]')].every(a=>a.download===${JSON.stringify(exeDownloadName)})`));
+check('[FILENAME] homepage EXE download names include the release version',await evaluate(`[...document.querySelectorAll('main a.button[download]')].every(a=>a.download===${JSON.stringify(exeDownloadName)})`));
 check('ZIP checksum uses the saved release filename',checksum.includes(createHash('sha256').update(archive).digest('hex')+'  '+zipDownloadName));
 check('Chrome saves the release-named EXE with unchanged bytes',(await downloadedFile('main a.button[download]',exeDownloadName)).equals(executable));
 await navigate('/guide.html',390,844);

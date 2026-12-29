@@ -151,10 +151,14 @@ namespace WhatThePort {
                 return true;
             } finally { CloseHandle(h); }
         }
+        [Obsolete("Supply the observed process creation time to protect against PID reuse.")]
         public static string CurrentDirectory(int pid) {
-            return CurrentDirectory(pid, null);
+            return ReadDirectory(pid, null);
         }
-        internal static string CurrentDirectory(int pid, DateTime? expectedStart) {
+        public static string CurrentDirectory(int pid, DateTime expectedStart) {
+            return ReadDirectory(pid, expectedStart);
+        }
+        static string ReadDirectory(int pid, DateTime? expectedStart) {
             // Read ONLY the current-directory UNICODE_STRING, never environment or command-line buffers.
             IntPtr h = OpenProcess(0x410, false, pid); if (h == IntPtr.Zero) return null;
             try {

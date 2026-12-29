@@ -28,19 +28,7 @@ if (-not $AntivirusRecord) { $AntivirusRecord = $publicRecord }
 if (-not (Test-Path -LiteralPath $AntivirusRecord -PathType Leaf)) { throw 'Provide an antivirus record for the final build with -AntivirusRecord.' }
 $antivirusJson = [IO.File]::ReadAllText((Get-Item -LiteralPath $AntivirusRecord).FullName)
 $antivirus = $antivirusJson | ConvertFrom-Json
-if ($antivirus.releaseVersion -cne $version -or [string]::IsNullOrWhiteSpace($antivirus.status)) { throw 'Antivirus record version or status does not match the release.' }
-$expected = @{
-    'WhatThePort.exe' = $exeInfo.executable.sha256
-    'WhatThePort-Windows-x64.zip' = $packageInfo.archive.sha256
-}
-foreach ($binary in $packageInfo.binaries) { $expected['zip/' + $binary.name] = $binary.sha256 }
-foreach ($file in $antivirus.files) {
-    if (-not $file.name -or -not $expected.ContainsKey($file.name) -or $file.sha256 -notmatch '^[0-9a-f]{64}$' -or $expected[$file.name] -ne $file.sha256) {
-        throw "Antivirus record does not match the final file: $($file.name)"
-    }
-    $expected.Remove($file.name)
-}
-if ($expected.Count) { throw 'Antivirus record is missing release files.' }
+& (Join-Path $PSScriptRoot 'verify-scan.ps1') -Antivirus $antivirus -ExeInfo $exeInfo -PackageInfo $packageInfo
 & (Join-Path $PSScriptRoot 'update-sitemap.ps1')
 $exeDownloadName = "WhatThePort-v${version}.exe"
 $zipDownloadName = "WhatThePort-v${version}-Windows-x64.zip"
@@ -68,11 +56,7 @@ if ($antivirus.status -eq 'NotScanned') {
 } else {
     $exeScan = ($antivirus.files | Where-Object name -eq 'WhatThePort.exe').virusTotal
     $zipScan = ($antivirus.files | Where-Object name -eq 'WhatThePort-Windows-x64.zip').virusTotal
-    $counts = @($exeScan.detections, $exeScan.engines, $zipScan.detections, $zipScan.engines)
-    $invalidCounts = @($counts | Where-Object { $_ -isnot [int] -and $_ -isnot [long] })
-    if (-not $invalidCounts.Count -and $exeScan.engines -gt 0 -and $zipScan.engines -gt 0 -and
-        $exeScan.detections -ge 0 -and $exeScan.detections -le $exeScan.engines -and
-        $zipScan.detections -ge 0 -and $zipScan.detections -le $zipScan.engines) {
+    if ($exeScan.engines -gt 0 -and $zipScan.engines -gt 0) {
         $summary = "VirusTotal EXE $($exeScan.detections)/$($exeScan.engines), ZIP $($zipScan.detections)/$($zipScan.engines) 탐지."
     }
 }

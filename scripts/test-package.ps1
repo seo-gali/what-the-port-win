@@ -14,9 +14,12 @@ function Check($name, $condition) {
     $script:passed++
     Write-Output ('PASS ' + $name)
 }
-function Reject($name, [scriptblock]$action) {
+function Reject($name, [scriptblock]$action, [string]$expectedId) {
     $rejected = $false
-    try { & $action | Out-Null } catch { $rejected = $true }
+    try { & $action | Out-Null } catch {
+        if ($expectedId -and ($_.FullyQualifiedErrorId -split ',')[0] -ne $expectedId) { throw }
+        $rejected = $true
+    }
     Check $name $rejected
 }
 function Hash($file) { (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash }
@@ -46,7 +49,7 @@ try {
     $firstZip = Hash $zipPath
     $firstBinaries = @($binaryPaths | ForEach-Object { Hash $_ })
     Package
-    Check 'repeat package preserves ZIP bytes' ((Hash $zipPath) -eq $firstZip)
+    Check '[REPEAT] repeat package preserves ZIP bytes' ((Hash $zipPath) -eq $firstZip)
     Check 'repeat package preserves app binaries' ((@($binaryPaths | ForEach-Object { Hash $_ }) -join ',') -eq ($firstBinaries -join ','))
     [IO.File]::AppendAllText((Join-Path $testRoot 'assets\portable-README.md'), "\r\nPackage documentation fixture.\r\n")
     Package
@@ -64,7 +67,7 @@ try {
     Check 'source update rebuilds Core DLL' ((Hash $binaryPaths[1]) -ne $firstBinaries[1])
     $verify = Join-Path $testRoot 'scripts\verify-package.ps1'
     Reject 'wrong expected checksum is rejected' { & $verify -PackagePath $zipPath -ExpectedHash ('0' * 64) }
-    Reject 'unsigned package fails signature requirement' { & $verify -PackagePath $zipPath -RequireSignature }
+    Reject '[SIGN] unsigned package fails signature requirement' { & $verify -PackagePath $zipPath -RequireSignature }
     $publicZip = Join-Path $testRoot 'docs\downloads\WhatThePort-Windows-x64.zip'
     $beforePublic = Hash $publicZip
     Reject 'default site preparation rejects unsigned package' { & (Join-Path $testRoot 'scripts\prepare-site.ps1') }
@@ -90,7 +93,7 @@ try {
     $validScan = $scan | ConvertTo-Json -Depth 4
     $scan.files[-1].sha256 = '0' * 64
     [IO.File]::WriteAllText($scanPath, ($scan | ConvertTo-Json -Depth 4))
-    Reject 'scan record with wrong internal binary hash is rejected' { & $prepare -AllowUnsigned -AntivirusRecord $scanPath }
+    Reject '[RECORD] scan record with wrong internal binary hash is rejected' { & $prepare -AllowUnsigned -AntivirusRecord $scanPath } 'ScanFileMismatch'
     Check 'rejected scan records preserve public files and page' ((Hash $publicZip) -eq $beforePublic -and (Hash (Join-Path $testRoot 'docs\downloads\WhatThePort.exe')) -eq $beforeExe -and (Hash $publicAntivirus) -eq $beforeAntivirus -and (Hash (Join-Path $testRoot 'docs\index.html')) -eq $beforePage)
     [IO.File]::WriteAllText($scanPath, $validScan)
     & $prepare -AllowUnsigned -AntivirusRecord $scanPath
@@ -116,11 +119,38 @@ try {
     Check 'preparation removes stale detection counts from both pages' $scanNoticesUpdated
     Check 'preparation refreshes stale saved filenames from actual release metadata' $namesUpdated
     $checksums = [IO.File]::ReadAllText((Join-Path $testRoot 'docs\downloads\SHA256SUMS.txt'))
+    # Recorded engine decisions for each artifact, including the CLI inside the ZIP.
     $reported = $validScan | ConvertFrom-Json
     $reported.status = 'DetectionsReported'
-    $reported.files[0] | Add-Member NoteProperty virusTotal @{detections=2;engines=70}
-    $reported.files[1] | Add-Member NoteProperty virusTotal @{detections=1;engines=66}
-    [IO.File]::WriteAllText($scanPath, ($reported | ConvertTo-Json -Depth 5))
+    $reported | Add-Member NoteProperty virusTotalAnalysisComplete $true
+    foreach ($entry in $reported.files) {
+        $entry | Add-Member NoteProperty virusTotal ([pscustomobject]@{
+            engines=66; detections=0; detectedVendors=@()
+            observedAtUtc=[DateTime]::UtcNow.ToString('o')
+            reportURL="https://www.virustotal.com/gui/file/$($entry.sha256)/detection"
+        })
+    }
+    $reported.files[0].virusTotal.engines=70
+    $reported.files[0].virusTotal.detections=2
+    $reported.files[0].virusTotal.detectedVendors=@(@{vendor='Example A'},@{vendor='Example B'})
+    $reported.files[1].virusTotal.detections=1
+    $reported.files[1].virusTotal.detectedVendors=@(@{vendor='Example A'})
+    $completedScan = $reported | ConvertTo-Json -Depth 8
+    $cli = ($reported.files | Where-Object name -eq 'zip/wtp.exe').virusTotal
+    $beforeRejectedScan = Hash $publicAntivirus
+    $cli.engines = 0
+    [IO.File]::WriteAllText($scanPath, ($reported | ConvertTo-Json -Depth 8))
+    Reject '[SCAN] incomplete CLI analysis cannot be reported as zero detections' { & $prepare -AllowUnsigned -AntivirusRecord $scanPath } 'ScanInvalidCounts'
+    $cli.engines = 66
+    $cli.reportURL = $reported.files[0].virusTotal.reportURL
+    [IO.File]::WriteAllText($scanPath, ($reported | ConvertTo-Json -Depth 8))
+    Reject '[SCANURL] an unrelated analysis URL is rejected before publication' { & $prepare -AllowUnsigned -AntivirusRecord $scanPath } 'ScanInvalidSource'
+    $cli.reportURL = "https://www.virustotal.com/gui/file/$(($reported.files | Where-Object name -eq 'zip/wtp.exe').sha256)/detection"
+    $cli.detectedVendors = @(@{vendor='Example C'})
+    [IO.File]::WriteAllText($scanPath, ($reported | ConvertTo-Json -Depth 8))
+    Reject '[SCANVENDORS] zero detections cannot list a detecting vendor' { & $prepare -AllowUnsigned -AntivirusRecord $scanPath } 'ScanInvalidVendors'
+    Check 'rejected analysis preserves the previous publication' ((Hash $publicAntivirus) -eq $beforeRejectedScan)
+    [IO.File]::WriteAllText($scanPath, $completedScan)
     & $prepare -AllowUnsigned -AntivirusRecord $scanPath
     Check 'both pages display the new record detection counts' (
         [IO.File]::ReadAllText((Join-Path $testRoot 'docs\index.html')).Contains('VirusTotal EXE 2/70, ZIP 1/66') -and
