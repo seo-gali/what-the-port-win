@@ -103,14 +103,22 @@ namespace WhatThePort {
             try { return ReadSettings(); }
             catch { LastError="Settings could not be read. Safe defaults are active; save Settings to repair."; return new Settings(); }
         }
-        public List<ProjectLink> LoadLinks() {
+        List<ProjectLink> ReadLinkRecords(){
+            if(!File.Exists(Path.Combine(Root,"links.json")))return new List<ProjectLink>();
+            var links=Read<List<ProjectLink>>("links.json");
+            if(links==null)throw new InvalidDataException();
+            return links;
+        }
+        public List<ProjectLink> LoadLinks() {return LoadLinks(out LastError);}
+        List<ProjectLink> LoadLinks(out string error) {
+            error=null;
             try {
-                var stored=Read<List<ProjectLink>>("links.json") ?? new List<ProjectLink>();
+                var stored=ReadLinkRecords();
                 var valid=stored.Where(l=>l!=null&&l.IsValidStored()).ToList();
-                if(valid.Count!=stored.Count)LastError="Some project links are invalid and were ignored.";
+                if(valid.Count!=stored.Count)error="Some links are invalid. Repair links.json and reopen project links.";
                 return valid;
             }
-            catch { LastError="Project links could not be read. Check the links file."; return new List<ProjectLink>(); }
+            catch { error="Cannot read links.json. Repair the file and reopen project links."; return new List<ProjectLink>(); }
         }
         public void SaveSettings(Settings s,bool repair=false) {
             s.Validate();
@@ -124,21 +132,36 @@ namespace WhatThePort {
                 Write(SettingsFile,s,backup);
             });
         }
-        public void SaveLink(ProjectLink link) {
+        public void SaveLink(ProjectLink link) { SaveLink(link, preserveOmitted:false); }
+        public void SaveLink(ProjectLink link, bool preserveOmitted, Action verifyTarget=null) {
             link.Validate();
             Save(delegate {
                 List<ProjectLink> links;
-                try {links=Read<List<ProjectLink>>("links.json") ?? new List<ProjectLink>();}
+                try {links=ReadLinkRecords();}
                 catch(Exception e){throw new IOException("Project links could not be read. The existing file was not changed.",e);}
                 if(links.Any(l=>l==null||!l.IsValidStored()))throw new IOException("Project links contain invalid records. Repair the file before saving.");
-                links.RemoveAll(l=>l.Port==link.Port && ProjectLink.SameFolder(l.Folder,link.Folder));
+                Predicate<ProjectLink> matches=l=>l.Port==link.Port && ProjectLink.SameFolder(l.Folder,link.Folder);
+                var previous=links.Find(matches);
+                if(preserveOmitted && previous!=null){
+                    // A missing CLI option keeps its value. An explicit empty argument clears it.
+                    link=new ProjectLink {
+                        Port=link.Port, Folder=link.Folder,
+                        Agent=link.Session==null ? previous.Agent : link.Agent,
+                        Session=link.Session ?? previous.Session,
+                        Preview=link.Preview ?? previous.Preview
+                    };
+                }
+                if(verifyTarget!=null)verifyTarget();
+                links.RemoveAll(matches);
                 links.Add(link);Write("links.json",links);
             });
         }
-        public ProjectLink LinkFor(Server server) {
+        public ProjectLink LinkFor(Server server) {return LinkFor(server,out LastError);}
+        public ProjectLink LinkFor(Server server,out string error) {
+            var links=LoadLinks(out error);
             // Port alone is not a durable project identity. Unknown folders never inherit old links.
             if (String.IsNullOrEmpty(server.Folder)) return null;
-            return LoadLinks().FirstOrDefault(l => l.Port == server.Port && ProjectLink.SameFolder(l.Folder,server.Folder));
+            return links.FirstOrDefault(l => l.Port == server.Port && ProjectLink.SameFolder(l.Folder,server.Folder));
         }
         T Read<T>(string name) where T:class {
             string path=Path.Combine(Root,name); if (!File.Exists(path)) return null;

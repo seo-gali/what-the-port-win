@@ -15,6 +15,8 @@ try {
 } finally { $ErrorActionPreference = 'Stop' }
 if ($invalidExit -ne 1) { throw 'CLI must reject unknown commands.' }
 Write-Output 'PASS CLI error exit code'
+& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $projectRoot 'tests\CliLinkTests.ps1')
+if ($LASTEXITCODE -ne 0) { throw 'CLI link workflow failed.' }
 & (Join-Path $projectRoot 'dist\wtp-ui-tests.exe')
 if ($LASTEXITCODE -ne 0) { throw 'WPF interaction tests failed.' }
 $report = Join-Path $projectRoot 'artifacts\live-smoke.txt'

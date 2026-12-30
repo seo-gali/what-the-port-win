@@ -131,7 +131,7 @@
    </ControlTemplate></Setter.Value></Setter>
   </Style>
   <Style TargetType="ScrollViewer"><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ScrollViewer">
-   <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+   <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="8"/></Grid.ColumnDefinitions>
     <ScrollContentPresenter x:Name="PART_ScrollContentPresenter" ClipToBounds="True" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" CanContentScroll="{TemplateBinding CanContentScroll}"/>
     <ScrollBar x:Name="PART_VerticalScrollBar" Grid.Column="1" Width="5" MinWidth="0" MaxWidth="5" Margin="0,0,3,0" Orientation="Vertical" Maximum="{TemplateBinding ScrollableHeight}" ViewportSize="{TemplateBinding ViewportHeight}" Value="{Binding VerticalOffset, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}" Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"/>
    </Grid>
@@ -153,7 +153,7 @@
     <Border BorderBrush="#2A3A47" BorderThickness="0,1,0,0"><StackPanel x:Name="Footer" Margin="16,10,16,10"/></Border>
     <TextBlock x:Name="Status" Margin="20,0,20,10" Foreground="#979DAA" FontSize="10"/>
    </StackPanel>
-   <ScrollViewer x:Name="Scroll" KeyboardNavigation.TabIndex="1" Style="{StaticResource {x:Type ScrollViewer}}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False"><StackPanel x:Name="Body" Margin="16,0,16,12"/></ScrollViewer>
+   <ScrollViewer x:Name="Scroll" KeyboardNavigation.TabIndex="1" Style="{StaticResource {x:Type ScrollViewer}}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False"><StackPanel x:Name="Body" Margin="16,0,8,12"/></ScrollViewer>
   </DockPanel>
  </Border>
 </Window>

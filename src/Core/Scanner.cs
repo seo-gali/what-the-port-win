@@ -10,6 +10,16 @@ namespace WhatThePort {
         readonly Dictionary<string, Server> tracked = new Dictionary<string, Server>();
         readonly Dictionary<string, Tuple<DateTime,string,string>> projects = new Dictionary<string, Tuple<DateTime,string,string>>();
         static readonly HashSet<string> Runtimes = new HashSet<string>(new [] { "node", "bun", "deno", "python", "python3", "pythonw", "uv", "uvicorn", "gunicorn", "ruby", "java", "javaw", "dotnet", "php", "go", "air", "cargo", "beam.smp", "elixir", "redis-server", "postgres", "mongod", "mysqld", "sqlservr", "wtp-tests" });
+        public static bool IsCurrentListener(Server server) {
+            var root=server.Processes.FirstOrDefault(p=>p.Depth==0);
+            if(root==null)return false;
+            DateTime started;double cpu;long memory;
+            if(!Native.SampleProcess(root.Pid,out started,out cpu,out memory) || !Native.SameStart(started,server.Started))return false;
+            if(!String.IsNullOrEmpty(server.Folder) && !ProjectLink.SameFolder(server.Folder,Native.CurrentDirectory(root.Pid,started)))return false;
+            var ports=Native.Sockets().Where(s=>s.Pid==root.Pid && s.State==2 && s.Port>=1024)
+                .Select(s=>s.Port).Distinct().OrderBy(port=>port);
+            return ports.SequenceEqual(server.Ports);
+        }
         public Snapshot Scan(Settings settings) {
             var output = new Snapshot(); DateTime now=output.At;
             var sockets=Native.Sockets(); var processes=Native.Processes();

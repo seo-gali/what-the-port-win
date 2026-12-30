@@ -35,6 +35,8 @@ public static class UiTests {
             NavigationLayoutTests();
             ResponsiveSizingTests();
             EmptyStateTests();
+            CleanupReviewTests();
+            SnoozePreferenceTests();
             ChartRangeTests();
             ForceStopTests();
             MotionTests();
@@ -205,6 +207,70 @@ public static class UiTests {
             Invoke("Navigate","list");ResizeWindow(originalWidth,originalHeight);PanelPlacement.Place(window,originalHeight,new Point(original.Left,original.Bottom),true,false,originalWidth);Layout();Invoke("RememberPosition");
         }
     }
+    static void CleanupReviewTests(){
+        var settings=(WhatThePort.Settings)Field("settings");
+        double width=window.Width,height=window.Height;int? font=settings.FontScale;
+        try{
+            settings.FontScale=125;ResizeWindow(344,460);Rerender();
+            Click(ByName("Select servers to stop (C)"));
+            var footer=(StackPanel)window.FindName("Footer");
+            var scroll=(ScrollViewer)window.FindName("Scroll");
+            Func<string,bool> visible=word=>All(footer).OfType<TextBlock>().Any(t=>
+                t.Text.Contains(word) && t.IsVisible && Displayed(t).Top>=Displayed(footer).Top-1 &&
+                Displayed(t).Bottom<=Displayed(ByName("Stop selected server process trees")).Top+1);
+            Check("[REVIEW] selected ports, names and immediate stop warning stay above the action at 344x460 and 125%",
+                visible(":5173") && visible("feat/export svg") && visible(":8000") && visible("fix/auth timeout") &&
+                visible("immediately") && !visible(":3000") && scroll.ActualHeight>=56 &&
+                Displayed(ByName("Stop selected server process trees")).Bottom<=window.ActualHeight);
+            CaptureVisual((FrameworkElement)window.Content,"cleanup-review-small");
+            var selected=All(Body()).OfType<CheckBox>().First(c=>c.IsChecked==true);
+            selected.IsChecked=false;Click(selected);
+            scroll.ScrollToEnd();Layout();
+            Check("deselecting removes only that target from the fixed review",
+                !visible(":5173") && visible(":8000") && visible("immediately"));
+            foreach(var box in All(Body()).OfType<CheckBox>().Where(c=>c.IsChecked!=true).ToList()){
+                box.IsChecked=true;Click(box);
+            }
+            var review=footer.Children.OfType<ScrollViewer>().Single();
+            review.ScrollToEnd();Layout();Pump();
+            Rerender();
+            var updated=footer.Children.OfType<ScrollViewer>().Single();
+            Check("reviewing many targets retains the scroll offset and visible warning after refresh",
+                updated.VerticalOffset>0 && visible("immediately") && scroll.ActualHeight>=56);
+            CaptureVisual((FrameworkElement)window.Content,"cleanup-review-many");
+            Click(ByName("Cancel cleanup"));
+        }finally{settings.FontScale=font;ResizeWindow(width,height);Invoke("Navigate","list");}
+    }
+    static void SnoozePreferenceTests(){
+        const string action="Pause or resume resource notifications";
+        Click(ByName("Settings (Ctrl+,)"));Click(ByName(action));
+        ChooseLanguage("한국어");ChooseLanguage("English");
+        Click(ByName("Discard changes"));Click(ByName("Settings (Ctrl+,)"));
+        bool discarded=ByName(action).Content.ToString()=="Snooze alerts for 1 hour";
+        Check("[PAUSECANCEL] discarding a language preview also discards a pending alert pause",discarded);
+        if(!discarded)Click(ByName(action));
+        Click(ByName(action));
+        InputField("SAMPLE INTERVAL · seconds (1–30)").Text="0";Click(ByName("Save preferences"));
+        Check("failed save does not pause running notifications",(DateTime)Field("snoozeUntil")<=DateTime.UtcNow);
+        InputField("SAMPLE INTERVAL · seconds (1–30)").Text="3";Click(ByName("Save preferences"));
+        Click(ByName("Settings (Ctrl+,)"));
+        var expiry=(DateTime)Field("snoozeUntil");
+        Check("saving starts a one-hour pause and exposes the expiry",
+            expiry>DateTime.UtcNow.AddMinutes(59) && ByName(action).Content.ToString().Contains(expiry.ToLocalTime().ToString("HH:mm")));
+        Click(ByName(action));Press(Key.Escape);Click(ByName("Settings (Ctrl+,)"));
+        Check("Escape keeps the exact previous pause deadline",(DateTime)Field("snoozeUntil")==expiry);
+        if((DateTime)Field("snoozeUntil")>DateTime.UtcNow)Click(ByName(action));
+        Click(ByName("Save preferences"));
+        Check("saving resume restores alerts",(DateTime)Field("snoozeUntil")<=DateTime.UtcNow);
+        Click(ByName("Settings (Ctrl+,)"));Click(ByName(action));
+        ChooseLanguage("한국어");
+        Check("the pause preview survives language changes without changing live alerts",
+            ByName("리소스 알림 일시 중지 또는 재개").Content.ToString().Contains("저장 시") && (DateTime)Field("snoozeUntil")<=DateTime.UtcNow);
+        ChooseLanguage("English");
+        Invoke("ToggleSnooze");Click(ByName("Discard changes"));
+        Check("a tray pause takes effect immediately and survives discarding preferences",(DateTime)Field("snoozeUntil")>DateTime.UtcNow);
+        Invoke("ToggleSnooze");
+    }
     static void EmptyStateTests(){
         var snapshot=(WhatThePort.Snapshot)Field("current");var settings=(WhatThePort.Settings)Field("settings");double width=window.Width,height=window.Height;int? font=settings.FontScale;
         try{
@@ -213,9 +279,14 @@ public static class UiTests {
             Check("[FILTER] filtered empty state does not claim no development servers exist",All(state).OfType<TextBlock>().Any(t=>t.Text=="No servers match this filter"));
             Check("[EMPTY] empty state wraps without decorative glyph or active cleanup",All(state).OfType<TextBlock>().All(t=>t.Text!=":_"&&t.TextWrapping==TextWrapping.Wrap)&&!ByName("Select servers to stop (C)").IsEnabled&&Displayed(state).Right<=window.ActualWidth);
             Check("empty discovery action fits above the footer at minimum size and maximum font",Displayed(ByName("Include custom executables and other local apps")).Bottom<=Displayed((FrameworkElement)window.FindName("Footer")).Top);
+            ByName("Settings (Ctrl+,)").Focus();Press(Key.C);
+            Check("[CLEANKEY] C respects disabled cleanup on an empty list",Title()=="What the Port");
+            if(Title()=="Clean up")Press(Key.Escape);
             CaptureVisual((FrameworkElement)window.Content,"empty-small");Click(ByName("Include custom executables and other local apps"));
             Check("all-listeners empty state hides redundant discovery action",settings.AllListeners&&All(Body()).OfType<TextBlock>().Any(t=>t.Text=="No listening ports")&&!All(Body()).OfType<Button>().Any(b=>AutomationProperties.GetName(b)=="Include custom executables and other local apps"));
             empty.Error="Test scan failure";Rerender();Check("[SCANERROR] scan failure is distinct from a normal empty list",All(Body()).OfType<TextBlock>().Any(t=>t.Text=="Scan unavailable")&&!All(Body()).OfType<TextBlock>().Any(t=>t.Text=="No listening ports"));
+            ByName("Settings (Ctrl+,)").Focus();Press(Key.C);
+            Check("C cannot open cleanup after a failed scan",Title()=="What the Port");
         }finally{settings.AllListeners=false;settings.FontScale=font;typeof(WhatThePort.App.Panel).GetField("current",PrivateInstance).SetValue(panel,snapshot);ResizeWindow(width,height);Invoke("Navigate","list");}
     }
     static void CheckScaledPopup(string size){
@@ -366,18 +437,60 @@ public static class UiTests {
             panel.ShowFromLaunch();window=panel.Window;window.Opacity=0;Layout();
             Check("explicit activation still works after release",panel.IsVisible);
             LanguagePreviewTests(storage);
-            ProjectLinkWorkflow(storage);
+            DecimalFlow(storage);
+            NotificationModeFlow(storage);
             RefreshDuringSave();
-            SelectionFlow();
+            SelectionFlow(storage);
             tray.Dispose();tray.Dispose();Check("tray disposal is idempotent",!tray.Visible);
         }finally{Registry.CurrentUser.DeleteSubKey(StartupRegistry(storage),false);if(Directory.Exists(storage))Directory.Delete(storage,true);}
     }
-    static void ProjectLinkWorkflow(string storage){
-        var snapshot=Demo.Create();
-        snapshot.Servers[0].Folder=storage;
-        typeof(WhatThePort.App.Panel).GetField("current",PrivateInstance).SetValue(panel,snapshot);
-        Rerender();
-        Click(Rows().First());
+    static TextBox InputField(string label){
+        return All(Body()).OfType<TextBox>().Single(t=>(string)t.Tag=="input-"+label);
+    }
+    static void NotificationModeFlow(string storage){
+        string path=Path.Combine(storage,"settings.json"),original=File.ReadAllText(path);
+        Func<CheckBox> notifications=()=>All(Body()).OfType<CheckBox>().Single(c=>(string)c.Tag=="check-Desktop notifications");
+        Func<ComboBox> cleanup=()=>All(Body()).OfType<ComboBox>().Single(c=>(string)c.Tag=="select-AUTOMATIC CLEAN UP");
+        Click(ByName("Settings (Ctrl+,)"));
+        notifications().IsChecked=false;cleanup().SelectedItem="Ask";Click(ByName("Save preferences"));
+        Check("[ASKALERT] Ask requires desktop notifications before saving",
+            Title()=="Settings" && File.ReadAllText(path)==original && Message().Contains("notifications") && cleanup().SelectedItem.ToString()=="Ask");
+        if(Title()!="Settings")Click(ByName("Settings (Ctrl+,)"));
+        CaptureVisual((FrameworkElement)window.Content,"settings-notifications-required");
+        notifications().IsChecked=true;
+        Check("enabling notifications clears the conflict immediately",String.IsNullOrEmpty(Message()));
+        Click(ByName("Save preferences"));
+        var store=new WhatThePort.Store(storage);
+        Check("enabling notifications allows Ask to be saved",store.LoadSettings().Notifications && store.LoadSettings().Cleanup=="Ask");
+        Click(ByName("Settings (Ctrl+,)"));
+        cleanup().SelectedItem="Off";notifications().IsChecked=false;Click(ByName("Save preferences"));
+        Check("Off still works without desktop notifications",!store.LoadSettings().Notifications && store.LoadSettings().Cleanup=="Off");
+    }
+    static void DecimalFlow(string storage){
+        const string memory="MEMORY ALERT · GB", idle="IDLE THRESHOLD · hours (0.05–720)";
+        var store=new WhatThePort.Store(storage);
+        Click(ByName("Settings (Ctrl+,)"));
+        InputField(memory).Text="1,5";InputField(idle).Text="0,5";
+        Click(ByName("Save preferences"));
+        var saved=store.LoadSettings();
+        Check("[DECIMAL] comma decimals persist in GB and hours",saved.MemoryGB==1.5 && saved.IdleHours==.5);
+        Click(ByName("Settings (Ctrl+,)"));
+        InputField(memory).Text="1,2.5";
+        Click(ByName("Save preferences"));
+        Check("[MIXED] mixed separators keep the draft and previous settings",
+            Title()=="Settings" && InputField(memory).Text=="1,2.5" && store.LoadSettings().MemoryGB==saved.MemoryGB);
+        if(Title()!="Settings")Click(ByName("Settings (Ctrl+,)"));
+        InputField(memory).Text="2.0";InputField(idle).Text="4.0";
+        Click(ByName("Save preferences"));
+        saved=store.LoadSettings();
+        Check("dot decimals persist in GB and hours",saved.MemoryGB==2 && saved.IdleHours==4);
+    }
+    static void ProjectLinkWorkflow(string storage,string key,Action changePort,Action refresh,Action stopListener){
+        Action openServer=delegate{
+            Invoke("Navigate","list");
+            Click(Rows().Single(row=>(string)row.Tag=="server-"+key));
+        };
+        openServer();
         Click(ByName("Manage project links and copy local URL"));
         var inputs=All(Body()).OfType<TextBox>().ToList();
         inputs[0].Text=storage+"/";
@@ -386,14 +499,49 @@ public static class UiTests {
         Check("[SLASH] a saved session with a trailing slash is available from detail",
             All(Body()).OfType<TextBlock>().Any(t=>t.Text.Contains("session-42")));
 
-        if(Title()=="Project links")Click((Button)window.FindName("Back"));
+        string file=Path.Combine(storage,"links.json");
+        foreach(bool refreshFirst in new[]{true,false}){
+            Click(ByName("Manage project links and copy local URL"));
+            string before=File.ReadAllText(file);
+            InputField("SESSION ID").Text="draft-session";
+            changePort();
+            if(refreshFirst)refresh();
+            Click(ByName("Save project links"));
+            Check((refreshFirst?"[LINKPORT] after":"[LIVEPORT] before")+" refresh a port change preserves saved links and the draft",
+                File.ReadAllText(file)==before && Title()=="Project links" &&
+                InputField("SESSION ID").Text=="draft-session" && !String.IsNullOrEmpty(Message()));
+            if(!refreshFirst)refresh();
+            openServer();
+        }
+        Click(ByName("Manage project links and copy local URL"));
+        InputField("SESSION ID").Text="new-port-session";
+        Click(ByName("Save project links"));
+        var saved=new WhatThePort.Store(storage).LoadLinks();
+        Check("reopening on the current port saves independently of the original session",
+            saved.Count==2 && saved.Any(l=>l.Session=="session-42") && saved.Any(l=>l.Session=="new-port-session"));
+        string validLinks=File.ReadAllText(file);
+        File.WriteAllText(file,"{broken");
+        openServer();
+        Func<bool> warning=()=>All(Body()).OfType<TextBlock>().Any(t=>t.IsVisible && t.Text.Contains("links.json"));
+        bool warnedOnDetail=warning() && !All(Body()).OfType<TextBlock>().Any(t=>t.Text=="Not linked");
+        CaptureVisual((FrameworkElement)window.Content,"link-read-error-detail");
+        Click(ByName("Manage project links and copy local URL"));
+        Check("[LINKREAD] unreadable links are identified before editing and saving is disabled",
+            warnedOnDetail && warning() && !ByName("Save project links").IsEnabled && File.ReadAllText(file)=="{broken");
+        CaptureVisual((FrameworkElement)window.Content,"link-read-error-editor");
+        File.WriteAllText(file,validLinks);
+        Click(ByName("Back to server"));
+        Click(ByName("Manage project links and copy local URL"));
+        Check("reopening repaired links clears the warning and restores the session",
+            !warning() && ByName("Save project links").IsEnabled && InputField("SESSION ID").Text=="new-port-session");
+        Click(ByName("Back to server"));
         var links=Enumerable.Range(1,20).Select(port=>new WhatThePort.ProjectLink {
             Port=port, Folder=storage, Preview="https://test.vercel.app/"+new string('a',51000)
         }).ToList();
         links.Add(new WhatThePort.ProjectLink{Port=21,Folder=storage,Preview="https://test.vercel.app/"});
         int remaining=1024*1024-40-System.Text.Encoding.UTF8.GetByteCount(WhatThePort.Store.Json(links));
         links.Last().Preview+=new string('b',remaining);
-        string file=Path.Combine(storage,"links.json"), original=WhatThePort.Store.Json(links);
+        string original=WhatThePort.Store.Json(links);
         File.WriteAllText(file,original);
         Click(ByName("Manage project links and copy local URL"));
         All(Body()).OfType<TextBox>().ElementAt(1).Text="retry-this";
@@ -401,6 +549,13 @@ public static class UiTests {
         Check("[LIMIT] a full link file preserves earlier sessions and keeps the edit open",
             File.ReadAllText(file)==original && Title()=="Project links" && Message().Contains("limit") &&
             All(Body()).OfType<TextBox>().Any(t=>t.Text=="retry-this"));
+        File.WriteAllText(file,validLinks);
+        stopListener();
+        refresh();
+        Click(ByName("Save project links"));
+        Check("a stopped listener cannot replace an existing project link",
+            File.ReadAllText(file)==validLinks && Title()=="Project links" && InputField("SESSION ID").Text=="retry-this" &&
+            Message().Contains("stopped"));
         Invoke("Navigate","list");
     }
     static void WaitForUi(Func<bool> ready){
@@ -411,10 +566,10 @@ public static class UiTests {
         }
         Layout();
     }
-    static void SelectionFlow(){
+    static void SelectionFlow(string storage){
         string fixture=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"wtp-tests.exe");
         var start=new System.Diagnostics.ProcessStartInfo(fixture,"--changing-listener"){
-            UseShellExecute=false,CreateNoWindow=true,RedirectStandardInput=true,RedirectStandardOutput=true
+            WorkingDirectory=storage,UseShellExecute=false,CreateNoWindow=true,RedirectStandardInput=true,RedirectStandardOutput=true
         };
         using(var owned=System.Diagnostics.Process.Start(start)){
             try{
@@ -458,6 +613,14 @@ public static class UiTests {
                 WaitForUi(()=>submitted && !(bool)Field("acting"));
                 Check("[RECHECK] stale selection cannot stop the new listener",
                     !owned.HasExited && server().Port==latest && Rows().Any(row=>(string)row.Tag=="server-"+key));
+                ProjectLinkWorkflow(storage,key,delegate{
+                    int previous=server().Port;
+                    owned.StandardInput.WriteLine("change");
+                    if(readPort()==previous)throw new InvalidOperationException("Fixture port did not change.");
+                },refresh,delegate{
+                    owned.StandardInput.Close();
+                    if(!owned.WaitForExit(3000))throw new TimeoutException("Fixture listener did not exit.");
+                });
             }finally{
                 if(!owned.HasExited){owned.StandardInput.Close();if(!owned.WaitForExit(3000)){owned.Kill();owned.WaitForExit(3000);}}
             }

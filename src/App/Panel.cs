@@ -34,6 +34,7 @@ namespace WhatThePort.App {
             public string Language,Scan,Memory,Growth,Cpu,Idle,Cleanup,Terminal;
             public bool Notifications,AllListeners,Startup,InitialStartup,StartupMismatch,RebindStartup;
             public int Opacity,FontScale;
+            public bool? PauseAlerts;
         }
         SettingsDraft settingsDraft;
         Strings strings;
@@ -288,6 +289,7 @@ namespace WhatThePort.App {
             string focused=focusedElement==null?null:((FrameworkElement)focusedElement).Tag as string;
             var focusedChart=focusedElement as Chart;DateTime? chartTime=focusedChart==null?null:focusedChart.SelectedTime;
             double offset=Find<ScrollViewer>("Scroll").VerticalOffset;
+            var review=view=="cleanup"&&!resetView?footer.Children.OfType<ScrollViewer>().FirstOrDefault():null;
             if(suspendedView!=null){focused=suspendedView.Tag;chartTime=suspendedView.ChartTime;offset=suspendedView.Scroll;suspendedView=null;}
             if(resetView){focused=null;chartTime=null;offset=0;}
             body.Children.Clear();footer.Children.Clear();Find<StackPanel>("Summary").Children.Clear();
@@ -299,6 +301,10 @@ namespace WhatThePort.App {
             title.ToolTip=T("Move panel (Ctrl+Shift+arrows)");Window.Language=XmlLanguage.GetLanguage(strings.Language=="ko"?"ko-KR":"en-US");
             status.Text=demo?T("DEMO · SAMPLE DATA · NO SYSTEM ACTIONS"):null;status.Visibility=demo?Visibility.Visible:Visibility.Collapsed;
             if(view=="detail")Detail();else if(view=="cleanup")List(true);else if(view=="settings")SettingsView();else if(view=="links")LinksView();else List(false);
+            if(review!=null && review.VerticalOffset>0){
+                var updated=footer.Children.OfType<ScrollViewer>().FirstOrDefault();
+                if(updated!=null)updated.ScrollToVerticalOffset(review.VerticalOffset);
+            }
             if(capturing||!Window.IsVisible){Window.Height=preferredHeight;Window.Width=preferredWidth;}
             Window.Title=view=="list"?"What the Port":title.Text+" · What the Port";
             var bookmark=new ViewBookmark{Tag=focused,ChartTime=chartTime,Scroll=offset};
@@ -315,7 +321,9 @@ namespace WhatThePort.App {
             if(demo){Notice(F("Demo: {0} action simulated.",action));return;}
             if(action=="open"){Launchers.OpenLocal(s);return;}
             if(action=="terminal"){Launchers.Terminal(s.Folder,settings.Terminal,null);return;}
-            var link=store.LinkFor(s);
+            string linkError;
+            var link=store.LinkFor(s,out linkError);
+            if(link==null && linkError!=null){Notice(linkError);return;}
             if(action=="session"){if(link==null||String.IsNullOrEmpty(link.Session))Notice("Register this server's exact session ID to resume it.");else Launchers.Terminal(s.Folder,settings.Terminal,link);}
             else if(action=="preview"){if(link==null||String.IsNullOrEmpty(link.Preview))Notice("Register the Vercel preview URL for this project.");else Launchers.OpenPreview(link);}
         }

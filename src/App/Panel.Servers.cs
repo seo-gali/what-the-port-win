@@ -51,12 +51,10 @@ namespace WhatThePort.App {
             }
             for(int i=0;i<current.Servers.Count;i++){Server s=current.Servers[i];int index=i;body.Children.Add(ServerRow(s,cleanup,index));}
             if(cleanup){
-                var note=Text("Stopping ends the selected process trees immediately.",10,"#A4A6AF");note.Margin=new Thickness(4,10,0,0);body.Children.Add(note);
-                note.TextWrapping=TextWrapping.Wrap;
                 CleanupActions();
             }else{
                 var buttons=Columns(-1,36);int count=current.Servers.Count(s=>Policy.CleanupCandidate(s,settings,DateTime.UtcNow));
-                var clean=Button(T("Clean up")+(count>0?"  "+count:""),EnterCleanup,"Select servers to stop (C)");Primary(clean);clean.Margin=new Thickness(0,0,8,0);clean.IsEnabled=current.Servers.Count>0&&current.Error==null;Cell(buttons,clean,0);
+                var clean=Button(T("Clean up")+(count>0?"  "+count:""),EnterCleanup,"Select servers to stop (C)");Primary(clean);clean.Margin=new Thickness(0,0,8,0);clean.IsEnabled=CanEnterCleanup();Cell(buttons,clean,0);
                 var gear=Button("\uE713",delegate{Navigate("settings");},"Settings (Ctrl+,)");gear.FontFamily=new FontFamily("Segoe MDL2 Assets");gear.Background=B("#263644");gear.FontSize=16;gear.Padding=new Thickness(0);Cell(buttons,gear,1);footer.Children.Add(buttons);
                 if(!String.IsNullOrEmpty(stopDetails)){var results=Button("Stop result details",ShowStopDetails,"Stop result details");results.Margin=new Thickness(0,6,0,0);footer.Children.Add(results);}
             }
@@ -70,8 +68,20 @@ namespace WhatThePort.App {
             cancel.Margin=new Thickness(0,0,8,0);
             Cell(buttons,cancel,0);
             var targets=SelectedServers();
-            string format=targets.Count==1?"Stop {0} server · free {1}":"Stop {0} servers · free {1}";
-            var stop=Button(F(format,targets.Count,Format.Bytes(targets.Sum(s=>s.Memory))),
+            if(targets.Count>0){
+                string selection=String.Join("\n",targets.Select(s=>String.Join(", ",s.Ports.Select(p=>":"+p))+"  "+s.Name));
+                var names=new TextBlock{Text=selection,TextWrapping=TextWrapping.Wrap,FontSize=11,LineHeight=16,Foreground=B("#DADCE4")};
+                var review=new ScrollViewer{Tag="cleanup-review",Content=names,MaxHeight=48,Margin=new Thickness(3,0,3,4),
+                    HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled,VerticalScrollBarVisibility=ScrollBarVisibility.Auto};
+                AutomationProperties.SetName(review,T("Selected servers"));
+                review.ScrollChanged+=delegate{review.IsTabStop=review.ScrollableHeight>0;};
+                footer.Children.Add(review);
+                var warning=new TextBlock{Text=T("Stopping ends the selected process trees immediately."),TextWrapping=TextWrapping.Wrap,
+                    FontSize=11,Foreground=B("#FFCF83"),Margin=new Thickness(3,0,3,8)};
+                footer.Children.Add(warning);
+            }
+            string format=targets.Count==1?"Stop {0} server":"Stop {0} servers";
+            var stop=Button(F(format,targets.Count),
                 async delegate{await StopServers(targets,false);},"Stop selected server process trees");
             stop.Padding=new Thickness(3,7,3,7);
             stop.Background=B("#B63740");
@@ -121,6 +131,17 @@ namespace WhatThePort.App {
             button.ToolTip=null;button.GotKeyboardFocus+=delegate{rowIndex=index;};
             return button;
         }
+        ProjectLink ReadProjectLink(Server server,out string error){
+            error=null;
+            var link=demo?Demo.LinkFor(server):store.LinkFor(server,out error);
+            if(error!=null){
+                var warning=new TextBlock{Text=T(error),TextWrapping=TextWrapping.Wrap,FontSize=12,
+                    Foreground=B("#FFCF83"),Margin=new Thickness(3,4,3,10)};
+                AutomationProperties.SetLiveSetting(warning,AutomationLiveSetting.Polite);
+                body.Children.Add(warning);
+            }
+            return link;
+        }
         Server CurrentServer(){return current.Servers.FirstOrDefault(s=>s.Key==detailKey);}
         void Detail(){
             Server s=CurrentServer();
@@ -135,9 +156,10 @@ namespace WhatThePort.App {
                 if(s.CanForceStop){var force=Button("Force stop…",delegate{ConfirmForceStop(s);},"Force stop protected listener");force.IsEnabled=!acting&&current.Error==null;force.HorizontalAlignment=HorizontalAlignment.Left;force.Background=B("#71343B");force.Margin=new Thickness(0,10,0,0);explanation.Children.Add(force);}
                 body.Children.Add(new Border{Tag="protection-reason",Background=B("#2C2C2D"),BorderBrush=B("#5C5140"),BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(7),Padding=new Thickness(12,10,12,10),Margin=new Thickness(3,0,3,12),Child=explanation});
             }
-            var link=demo?Demo.LinkFor(s):store.LinkFor(s);
+            string linkError;
+            var link=ReadProjectLink(s,out linkError);
             Property("Started via",s.Agent??s.Processes.First().Name,null);
-            Property("Session",link!=null&&!String.IsNullOrEmpty(link.Session)?link.Agent+" · "+link.Session:T("Not linked"),delegate{Navigate("links");});
+            Property("Session",link!=null&&!String.IsNullOrEmpty(link.Session)?link.Agent+" · "+link.Session:T(linkError==null?"Not linked":"Link unavailable"),delegate{Navigate("links");});
             Property("Branch",s.Branch??T("No Git branch"),null);
             Property("Folder",s.Folder??T("Unavailable for this process"),delegate{RunAction("terminal");});
             Property("Ports",F("{0}   ·   {1} connections",String.Join(", ",s.Ports),s.Connections),null);

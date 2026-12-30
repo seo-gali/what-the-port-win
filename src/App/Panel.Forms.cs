@@ -43,6 +43,9 @@ namespace WhatThePort.App {
             field.Children.Add(slider);
             return field;
         }
+        static double ParseThreshold(string value){
+            return Double.Parse(value.Replace(',','.'),NumberStyles.Float,CultureInfo.InvariantCulture);
+        }
         void SettingsView(){
             string executable=System.Reflection.Assembly.GetEntryAssembly().Location;
             if(settingsDraft==null){
@@ -69,6 +72,16 @@ namespace WhatThePort.App {
             var cpu=Input("CPU ALERT · % of this computer",draft.Cpu,cells[3]);
             var notify=Check("Desktop notifications",draft.Notifications);
             string[] modes={"Off","Ask","Automatic"};var cleanup=Select("AUTOMATIC CLEAN UP",T(draft.Cleanup),modes.Select(T).ToArray());
+            const string askWarning="Turn on desktop notifications to use Ask, or turn cleanup off.";
+            Func<bool> needsNotifications=()=>modes[cleanup.SelectedIndex]=="Ask" && notify.IsChecked!=true;
+            Action updateWarning=delegate{
+                if(needsNotifications())Notice(askWarning);
+                else if(pendingNotice==askWarning)Notice(null);
+            };
+            cleanup.SelectionChanged+=delegate{updateWarning();};
+            notify.Checked+=delegate{updateWarning();};
+            notify.Unchecked+=delegate{updateWarning();};
+            updateWarning();
             var idle=Input("IDLE THRESHOLD · hours (0.05–720)",draft.Idle);
             AutomationProperties.SetHelpText(cleanup,T("Only continuously observed idle servers are eligible. Protected and alerting servers are never stopped automatically."));
             Rule();
@@ -97,17 +110,24 @@ namespace WhatThePort.App {
                 body.Children.Add(rebind);
             }
             startup.Checked+=delegate{draft.Startup=true;};startup.Unchecked+=delegate{draft.Startup=false;};
-            var snooze=Button(SnoozeLabel(),ToggleSnooze,"Pause or resume resource notifications");snooze.Margin=new Thickness(3,18,3,4);body.Children.Add(snooze);
+            var snooze=Button(SnoozeLabel(),delegate{
+                draft.PauseAlerts=draft.PauseAlerts.HasValue?(bool?)null:DateTime.UtcNow>=snoozeUntil;
+                UpdateSnoozeControls();
+            },"Pause or resume resource notifications");snooze.Margin=new Thickness(3,18,3,4);body.Children.Add(snooze);
             var position=Button("Reset panel position",delegate{settings.PanelLeft=null;settings.PanelBottom=null;if(!demo)store.SaveSettings(settings);Place(true);Notice("Panel position reset.");},"Reset panel position to primary monitor");position.Margin=new Thickness(3,8,3,4);body.Children.Add(position);
             var buttons=Columns(90,-1);var cancel=Button("Cancel",delegate{Navigate("list");},"Discard changes");cancel.Margin=new Thickness(0,0,8,0);Cell(buttons,cancel,0);
             var save=Button("Save preferences",delegate{
-                var next=new Settings{Language=(string)language.SelectedItem=="English"?"en":"ko",ScanSeconds=Int32.Parse(scan.Text,CultureInfo.InvariantCulture),MemoryGB=Double.Parse(memory.Text,CultureInfo.InvariantCulture),GrowthMB=Int32.Parse(growth.Text,CultureInfo.InvariantCulture),CpuPercent=Int32.Parse(cpu.Text,CultureInfo.InvariantCulture),IdleHours=Double.Parse(idle.Text,CultureInfo.InvariantCulture),Notifications=notify.IsChecked==true,Cleanup=modes[cleanup.SelectedIndex],Terminal=(string)terminal.SelectedItem,AllListeners=all.IsChecked==true};
+                if(needsNotifications()){
+                    notify.Focus();notify.BringIntoView();Notice(askWarning);return;
+                }
+                var next=new Settings{Language=(string)language.SelectedItem=="English"?"en":"ko",ScanSeconds=Int32.Parse(scan.Text,CultureInfo.InvariantCulture),MemoryGB=ParseThreshold(memory.Text),GrowthMB=Int32.Parse(growth.Text,CultureInfo.InvariantCulture),CpuPercent=Int32.Parse(cpu.Text,CultureInfo.InvariantCulture),IdleHours=ParseThreshold(idle.Text),Notifications=notify.IsChecked==true,Cleanup=modes[cleanup.SelectedIndex],Terminal=(string)terminal.SelectedItem,AllListeners=all.IsChecked==true};
                 next.PanelLeft=settings.PanelLeft;next.PanelBottom=settings.PanelBottom;next.PanelWidth=settings.PanelWidth;next.PanelHeight=settings.PanelHeight;next.PanelOpacity=draft.Opacity;next.FontScale=draft.FontScale;next.Validate();
                 if(!demo){
                     store.SaveSettings(next,repair:true);
                     try{if(draft.Startup!=draft.InitialStartup||(draft.Startup&&draft.RebindStartup))StartupRegistration.Set(draft.Startup,executable,startupFolder,startupRegistryPath);}
                     catch{store.SaveSettings(settings);throw;}
                 }
+                if(draft.PauseAlerts.HasValue)snoozeUntil=draft.PauseAlerts.Value?DateTime.UtcNow.AddHours(1):DateTime.MinValue;
                 bool filterChanged=next.AllListeners!=settings.AllListeners;
                 if(!demo)SecurityLog.Write(store.Root,SecurityEvent.PreferencesSaved);settings=next;strings.Language=settings.Language;UpdateTrayMenu();timer.Interval=TimeSpan.FromSeconds(settings.ScanSeconds);Navigate("list");Notice(demo?"Demo preferences applied for this session.":"Preferences saved.");
                 if(filterChanged&&!demo){Task ignored=Refresh();}
@@ -121,23 +141,50 @@ namespace WhatThePort.App {
             };
         }
         void ToggleSnooze(){
+            if(settingsDraft!=null)settingsDraft.PauseAlerts=null;
             bool paused=DateTime.UtcNow<snoozeUntil;snoozeUntil=paused?DateTime.MinValue:DateTime.UtcNow.AddHours(1);
             UpdateSnoozeControls();
             UpdateTrayMenu();Notice(paused?"Alerts resumed.":"Alerts snoozed for one hour.");
         }
-        string SnoozeLabel(){return DateTime.UtcNow<snoozeUntil?F("Resume alerts · paused until {0}",snoozeUntil.ToLocalTime().ToString("HH:mm")):T("Snooze alerts for 1 hour");}
+        string SnoozeLabel(){
+            if(settingsDraft!=null && settingsDraft.PauseAlerts.HasValue)
+                return T(settingsDraft.PauseAlerts.Value?"Pause for 1 hour on save · Undo":"Resume on save · Undo");
+            return DateTime.UtcNow<snoozeUntil?F("Resume alerts · paused until {0}",snoozeUntil.ToLocalTime().ToString("HH:mm")):T("Snooze alerts for 1 hour");
+        }
         void UpdateSnoozeControls(){
             if(body==null)return;
             var snooze=Descendants(body).OfType<Button>().FirstOrDefault(b=>(string)b.Tag=="action-Pause or resume resource notifications");if(snooze!=null)snooze.Content=SnoozeLabel();
         }
+        void VerifyLinkTarget(Server opened){
+            var latest=CurrentServer();
+            if(current.Error!=null || latest==null || latest.Key!=opened.Key || latest.Port!=opened.Port ||
+               !latest.Ports.SequenceEqual(opened.Ports) || !Scanner.IsCurrentListener(opened))
+                throw new InvalidOperationException("The server changed or stopped. Reopen project links from the current server.");
+        }
         void LinksView(){
-            var s=CurrentServer();if(s==null){Navigate("list");return;}title.Text=T("Project links");var link=demo?Demo.LinkFor(s):store.LinkFor(s);
+            var s=CurrentServer();if(s==null){Navigate("list");return;}title.Text=T("Project links");
             var context=Columns(-1,70);context.Margin=new Thickness(3,6,3,0);Cell(context,Text(s.Name,13,"#F5F5F7",false),0);var port=Mono(":"+s.Port,13,Format.PortColor(s.Port));port.HorizontalAlignment=HorizontalAlignment.Right;Cell(context,port,1);body.Children.Add(context);
+            string linkError;
+            var link=ReadProjectLink(s,out linkError);
             var folder=Input("PROJECT FOLDER",s.Folder);var agent=Select("AGENT",link==null?"Codex":link.Agent??"Codex","Codex","Claude Code");
             var session=Input("SESSION ID",link==null?"":link.Session);var preview=Input("VERCEL PREVIEW URL",link==null?"":link.Preview);
-            var copy=Button(F("Copy {0}",s.Url),delegate{if(demo)Notice("Demo: URL copy simulated.");else{Clipboard.SetText(s.Url);Notice("Local URL copied.");}},"Copy local server URL");copy.Margin=new Thickness(3,22,3,0);body.Children.Add(copy);
+            var copy=Button(F("Copy {0}",s.Url),delegate{
+                if(demo){Notice("Demo: URL copy simulated.");return;}
+                VerifyLinkTarget(s);
+                Clipboard.SetText(s.Url);Notice("Local URL copied.");
+            },"Copy local server URL");copy.Margin=new Thickness(3,22,3,0);body.Children.Add(copy);
             var buttons=Columns(90,-1);var cancel=Button("Cancel",delegate{Navigate("detail");},"Back to server");cancel.Margin=new Thickness(0,0,8,0);Cell(buttons,cancel,0);
-            var save=Button("Save links",delegate{if(demo){Navigate("detail");Notice("Demo: project links simulated.");return;}var item=new ProjectLink{Folder=folder.Text.Trim(),Port=s.Port,Agent=(string)agent.SelectedItem,Session=session.Text.Trim(),Preview=preview.Text.Trim()};item.Validate();if(!String.IsNullOrEmpty(s.Folder)&&!ProjectLink.SameFolder(s.Folder,item.Folder))throw new ArgumentException("The folder must match this server's detected project folder.");store.SaveLink(item);Navigate("detail");Notice("Project links saved.");},"Save project links");Primary(save);Cell(buttons,save,1);footer.Children.Add(buttons);
+            var save=Button("Save links",delegate{
+                if(demo){Navigate("detail");Notice("Demo: project links simulated.");return;}
+                var item=new ProjectLink{Folder=folder.Text.Trim(),Port=s.Port,Agent=(string)agent.SelectedItem,Session=session.Text.Trim(),Preview=preview.Text.Trim()};
+                item.Validate();
+                if(!String.IsNullOrEmpty(s.Folder)&&!ProjectLink.SameFolder(s.Folder,item.Folder))
+                    throw new ArgumentException("The folder must match this server's detected project folder.");
+                store.SaveLink(item,preserveOmitted:false,verifyTarget:()=>VerifyLinkTarget(s));
+                Navigate("detail");Notice("Project links saved.");
+            },"Save project links");
+            save.IsEnabled=linkError==null;
+            Primary(save);Cell(buttons,save,1);footer.Children.Add(buttons);
         }
     }
 }

@@ -11,7 +11,13 @@ using System.Windows.Media;
 
 namespace WhatThePort.App {
     public sealed partial class Panel {
-        void EnterCleanup(){selected.Clear();foreach(var s in current.Servers.Where(s=>Policy.CleanupCandidate(s,settings,DateTime.UtcNow)))selected.Add(s.Key);Navigate("cleanup");}
+        bool CanEnterCleanup(){return current.Servers.Count>0 && current.Error==null;}
+        void EnterCleanup(){
+            if(!CanEnterCleanup())return;
+            selected.Clear();
+            foreach(var s in current.Servers.Where(s=>Policy.CleanupCandidate(s,settings,DateTime.UtcNow)))selected.Add(s.Key);
+            Navigate("cleanup");
+        }
         Window Dialog(string caption,double width){
             var dialog=new Window{
                 Owner=Window,Title=T(caption),Width=Math.Min(Window.ActualWidth,width),
