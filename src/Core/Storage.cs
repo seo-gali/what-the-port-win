@@ -53,6 +53,10 @@ namespace WhatThePort {
         [DataMember] public string Session;
         [DataMember] public string Preview;
         public void Validate() {
+            ValidateLocalProject();
+            if (!String.IsNullOrEmpty(Preview)) RequireSafePreview();
+        }
+        internal void ValidateLocalProject() {
             ValidateFields();
             if (!ProjectMetadata.IsLocalPath(Folder) || !Directory.Exists(Folder)) throw new ArgumentException("Choose an existing local project folder without links.");
         }
@@ -63,15 +67,38 @@ namespace WhatThePort {
             Path.GetFullPath(Folder);
             if (!String.IsNullOrEmpty(Agent) && Agent != "Codex" && Agent != "Claude Code") throw new ArgumentException("Choose Codex or Claude Code.");
             if (!String.IsNullOrEmpty(Session) && (String.IsNullOrEmpty(Agent) || !Regex.IsMatch(Session, @"\A[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}\z"))) throw new ArgumentException("Session ID must contain only letters, digits, dashes and underscores.");
-            if (!String.IsNullOrEmpty(Preview) && !ValidPreview(Preview)) throw new ArgumentException("Use an HTTPS preview URL on vercel.app (no credentials or custom ports).");
+            // Legacy links remain readable for repair and local session use.
+            if (!String.IsNullOrEmpty(Preview) && PreviewAddress(Preview)==null) throw new ArgumentException(PreviewError);
         }
         public static bool SameFolder(string left,string right) {
             return !String.IsNullOrEmpty(left) && !String.IsNullOrEmpty(right) &&
                 String.Equals(left.TrimEnd('\\','/'), right.TrimEnd('\\','/'), StringComparison.OrdinalIgnoreCase);
         }
-        public static bool ValidPreview(string value) {
+        const string PreviewError="Use an HTTPS preview URL on vercel.app (no credentials or custom ports).";
+        internal void RequireSafePreview() {
+            if (!ValidPreview(Preview)) throw new ArgumentException(PreviewError);
+        }
+        static Uri PreviewAddress(string value) {
             Uri u;
-            return Uri.TryCreate(value, UriKind.Absolute, out u) && u.Scheme == "https" && String.IsNullOrEmpty(u.UserInfo) && u.IsDefaultPort && u.Host.EndsWith(".vercel.app", StringComparison.OrdinalIgnoreCase) && u.Host.Length > ".vercel.app".Length;
+            return Uri.TryCreate(value, UriKind.Absolute, out u) && u.Scheme == "https" && String.IsNullOrEmpty(u.UserInfo) && u.IsDefaultPort && u.Host.EndsWith(".vercel.app", StringComparison.OrdinalIgnoreCase) && u.Host.Length > ".vercel.app".Length ? u : null;
+        }
+        public static bool ValidPreview(string value) {
+            var uri=PreviewAddress(value);
+            return uri!=null && !HasCredential(uri.Query) && !HasCredential(uri.Fragment);
+        }
+        static bool HasCredential(string component) {
+            foreach(var field in component.Split('?','#','&')) {
+                int separator=field.IndexOf('=');
+                if(separator<=0)continue;
+                var name=Uri.UnescapeDataString(field.Substring(0,separator));
+                switch(name.ToLowerInvariant()) {
+                    case "x-vercel-protection-bypass":
+                    case "access_token":
+                    case "id_token":
+                    case "refresh_token": return true;
+                }
+            }
+            return false;
         }
     }
     public sealed class Store {
@@ -144,6 +171,7 @@ namespace WhatThePort {
                 var previous=links.Find(matches);
                 if(preserveOmitted && previous!=null){
                     // A missing CLI option keeps its value. An explicit empty argument clears it.
+                    if(link.Preview==null && !String.IsNullOrEmpty(previous.Preview)) previous.RequireSafePreview();
                     link=new ProjectLink {
                         Port=link.Port, Folder=link.Folder,
                         Agent=link.Session==null ? previous.Agent : link.Agent,

@@ -6,7 +6,7 @@ namespace WhatThePort {
     public static class Launchers {
         public static string QuotePowerShell(string text) { return "'" + (text ?? "").Replace("'", "''") + "'"; }
         public static string SessionScript(ProjectLink link) {
-            link.Validate();
+            link.ValidateLocalProject();
             if (String.IsNullOrEmpty(link.Session)) throw new ArgumentException("Register the exact session ID first.");
             return "& " + (link.Agent == "Codex" ? "codex resume " : "claude --resume ") + QuotePowerShell(link.Session);
         }
@@ -37,7 +37,8 @@ namespace WhatThePort {
         }
         public static void OpenLocal(Server server) { Launch(new ProcessStartInfo(server.Url) { UseShellExecute=true }); }
         public static void OpenPreview(ProjectLink link) {
-            if (link == null || !ProjectLink.ValidPreview(link.Preview)) throw new ArgumentException("Register a Vercel preview URL first.");
+            if (link == null || String.IsNullOrEmpty(link.Preview)) throw new ArgumentException("Register a Vercel preview URL first.");
+            link.RequireSafePreview();
             Launch(new ProcessStartInfo(link.Preview) { UseShellExecute=true });
         }
     }

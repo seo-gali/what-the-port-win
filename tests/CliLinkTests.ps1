@@ -28,3 +28,35 @@ if ($cleared.Session -or $cleared.Agent -or $cleared.Preview -ne $preview) { thr
 $cleared = Invoke-LinkCommand @('--agent', 'codex', '--session', 'session-3', '--preview', '')
 if ($cleared.Preview -or $cleared.Session -ne 'session-3') { throw 'Only the preview should be cleared.' }
 Write-Output 'PASS [CLILINK] CLI help examples preserve omitted fields and allow explicit clearing'
+
+function Assert-RejectedPreview([string[]]$Options) {
+    $before = (Get-FileHash -LiteralPath $file).Hash
+    $command = @('link', '--port', '3000', '--folder', $folder) + $Options
+    $errors = New-Object System.IO.StringWriter
+    $original = [Console]::Error
+    try {
+        [Console]::SetError($errors)
+        $result = [WhatThePort.Cli.Program]::Run($command, $profileRoot)
+    } finally { [Console]::SetError($original) }
+    if ($result -ne 1 -or (Get-FileHash -LiteralPath $file).Hash -ne $before) {
+        Write-Output 'FAIL [PREVIEWPRIVACY] CLI persisted a preview credential'
+        exit 1
+    }
+    if ($errors.ToString() -notmatch 'preview' -or $errors.ToString().Contains('sample-value')) { throw 'Expected a safe preview error.' }
+}
+
+$ordinary = "$preview/path?q=access_token#section"
+$saved = Invoke-LinkCommand @('--preview', $ordinary)
+if ($saved.Preview -ne $ordinary) { throw 'Ordinary preview URL must be preserved.' }
+foreach ($suffix in @('?x-vercel-protection-bypass=sample-value', '?q=1&X%2Dvercel-protection-bypass=sample-value',
+    '#access_token=sample-value', '#/login?id_token=sample-value', '?refresh_token=sample-value')) {
+    Assert-RejectedPreview @('--preview', ($preview + '/' + $suffix))
+}
+
+# Legacy profile with a synthetic credential
+$saved.Preview = "$preview/?access_token=sample-value"
+[IO.File]::WriteAllText($file, (ConvertTo-Json -InputObject @($saved)), [Text.UTF8Encoding]::new($false))
+Assert-RejectedPreview @('--agent', 'codex', '--session', 'session-4')
+$repaired = Invoke-LinkCommand @('--preview', '')
+if ($repaired.Preview -or $repaired.Session -ne 'session-3') { throw 'Legacy preview must be removable without losing the session.' }
+Write-Output 'PASS [PREVIEWPRIVACY] CLI rejects preview credentials and preserves existing links during repair'

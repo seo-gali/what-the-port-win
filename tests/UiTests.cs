@@ -500,6 +500,15 @@ public static class UiTests {
             All(Body()).OfType<TextBlock>().Any(t=>t.Text.Contains("session-42")));
 
         string file=Path.Combine(storage,"links.json");
+        string originalLinks=File.ReadAllText(file);
+        Click(ByName("Manage project links and copy local URL"));
+        InputField("VERCEL PREVIEW URL").Text="https://app.vercel.app/?x-vercel-protection-bypass=sample-value";
+        Click(ByName("Save project links"));
+        Check("a credential in a preview URL leaves the saved session intact and the form editable",
+            Title()=="Project links" && File.ReadAllText(file)==originalLinks && InputField("SESSION ID").Text=="session-42" &&
+            !String.IsNullOrEmpty(Message()) && !Message().Contains("sample-value"));
+        InputField("VERCEL PREVIEW URL").Text="";
+        Click(ByName("Save project links"));
         foreach(bool refreshFirst in new[]{true,false}){
             Click(ByName("Manage project links and copy local URL"));
             string before=File.ReadAllText(file);
