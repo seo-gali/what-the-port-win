@@ -1,10 +1,10 @@
 {
-    "checkedAtUtc":  "2026-12-04T16:07:58.0869320Z",
+    "checkedAtUtc":  "2026-12-31T09:10:22.2586806Z",
     "executable":  {
-                       "name":  "WhatThePort.exe",
-                       "version":  "1.1.11",
-                       "bytes":  763392,
-                       "sha256":  "66e3d684b8885c602280679862eab1ec756360eb7850ff31276f3075d7e52009",
+                       "name":  "WhatThePort-v1.1.14.exe",
+                       "version":  "1.1.14",
+                       "bytes":  773120,
+                       "sha256":  "28611d05a3a83772947709baa1dcedbfb9497672069e46308160307490e7db48",
                        "signature":  "NotSigned",
                        "publisher":  null,
                        "timestamped":  false

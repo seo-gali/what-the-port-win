@@ -1,0 +1,52 @@
+{
+    "releaseVersion":  "1.1.14",
+    "checkedAtUtc":  "2026-12-31T09:01:52.0356921Z",
+    "sourceBaseCommit":  "cbc91bbd2022f92ccc52b67bb74eee5cde686f8d",
+    "artifacts":  {
+                      "standaloneSha256":  "28611d05a3a83772947709baa1dcedbfb9497672069e46308160307490e7db48",
+                      "zipSha256":  "11d5416acc09668bf9a8b18a71c124c4b344023a63b35a36be1b32fab26875ea",
+                      "zipBinaries":  [
+                                          {
+                                              "name":  "WhatThePort.exe",
+                                              "version":  "1.1.14",
+                                              "sha256":  "966bc296eaa8e7b2c997da1284dd0602a0637ae961dfe4ae8c71093a58c5e198",
+                                              "signature":  "NotSigned",
+                                              "publisher":  null,
+                                              "timestamped":  false
+                                          },
+                                          {
+                                              "name":  "WhatThePort.Core.dll",
+                                              "version":  "1.1.14",
+                                              "sha256":  "03388cddf7867e0f014a30ea598321aedda1e16388cf8781b39bc217e1bf0a8d",
+                                              "signature":  "NotSigned",
+                                              "publisher":  null,
+                                              "timestamped":  false
+                                          },
+                                          {
+                                              "name":  "wtp.exe",
+                                              "version":  "1.1.14",
+                                              "sha256":  "037c0209675b9687e689a51039732ced4cf3c0d6e8dfaec9dcf3c3189e1f3a83",
+                                              "signature":  "NotSigned",
+                                              "publisher":  null,
+                                              "timestamped":  false
+                                          }
+                                      ]
+                  },
+    "runs":  [
+                 {
+                     "command":  "WhatThePort-v1.1.14.exe --smoke-test",
+                     "exitCode":  0,
+                     "logSha256":  "5bb7c75ddf69f39d718ce91aa87aedd3cc2024d3d94604a9b5c2f19c024fed3f"
+                 },
+                 {
+                     "command":  "WhatThePort.exe --smoke-test",
+                     "exitCode":  0,
+                     "logSha256":  "5bb7c75ddf69f39d718ce91aa87aedd3cc2024d3d94604a9b5c2f19c024fed3f"
+                 },
+                 {
+                     "command":  "ZIP wtp.exe list --json --all",
+                     "exitCode":  0,
+                     "loopbackFixtureFound":  true
+                 }
+             ]
+}

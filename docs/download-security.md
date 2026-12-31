@@ -2,9 +2,13 @@
 
 현재 기본 다운로드는 단일 GUI EXE이며 터미널용 ZIP도 선택할 수 있다. 두 다운로드 모두 HTTPS로 제공하지만 Authenticode 서명은 없다. 단일 EXE는 압축 해제 없는 실행 편의를 위한 것으로, 확장자 변경만으로 Chrome 경고가 사라진다는 뜻은 아니다. SHA-256·ZIP 구성 검사와 악성코드 검사, Chrome 평판은 서로 다른 결과다. 무결성 검사를 통과했다고 안전 판정 또는 경고 해제를 주장하지 않는다.
 
-## v1.1.11 · 현재 다운로드 검사 상태
+## v1.1.14 · 현재 다운로드 검사 상태
 
-단일 EXE와 CLI ZIP의 SHA-256 및 검사 상태는 [현재 파일별 기록](downloads/ANTIVIRUS-INFO.json)에서 확인할 수 있다. [기능 테스트 기록](downloads/FUNCTIONAL-TESTS-1.1.11.json)은 빌드와 검사 범위를 담고 있다.
+단일 EXE와 CLI ZIP의 SHA-256 및 검사 상태는 [현재 파일별 기록](downloads/ANTIVIRUS-INFO.json)에서 확인할 수 있다. [기능 테스트 기록](downloads/FUNCTIONAL-TESTS-1.1.14.json)은 빌드와 검사 범위를 담고 있다.
+
+## v1.1.11 · 이전 다운로드 검사 상태
+
+[v1.1.11 파일별 검사 기록](downloads/VIRUSTOTAL-1.1.11.json)과 [기능 테스트 기록](downloads/FUNCTIONAL-TESTS-1.1.11.json)을 보관한다.
 
 ## v1.1.10 · 이전 다운로드 검사 상태
 
