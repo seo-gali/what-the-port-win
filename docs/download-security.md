@@ -4,7 +4,9 @@
 
 ## v1.1.14 · 현재 다운로드 검사 상태
 
-단일 EXE와 CLI ZIP의 SHA-256 및 검사 상태는 [현재 파일별 기록](downloads/ANTIVIRUS-INFO.json)에서 확인할 수 있다. [기능 테스트 기록](downloads/FUNCTIONAL-TESTS-1.1.14.json)은 빌드와 검사 범위를 담고 있다.
+단일 EXE와 CLI ZIP의 SHA-256 및 검사 상태는 [1.1.14 파일별 기록](downloads/VIRUSTOTAL-1.1.14.json)에서 확인할 수 있다. [기능 테스트 기록](downloads/FUNCTIONAL-TESTS-1.1.14.json)은 빌드와 검사 범위를 담고 있다.
+
+1.1.14 ZIP에 포함된 보안 안내에는 이전 버전인 1.1.11이 현재 버전으로 표시되고 일부 문서 링크가 열리지 않는다. 이 ZIP은 위의 1.1.14 기록과 대조한다. 연결 정보를 지울 때는 [수정된 사용 가이드](usage.md#cli-링크-등록)의 셸별 예시를 따른다.
 
 ## v1.1.11 · 이전 다운로드 검사 상태
 

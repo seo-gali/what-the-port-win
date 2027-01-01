@@ -47,6 +47,27 @@ try {
     Remove-Item -LiteralPath $extraPage -Force
     Package
     $firstZip = Hash $zipPath
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $verify = Join-Path $testRoot 'scripts\verify-package.ps1'
+    foreach ($case in @(
+        @{id='PackageDocLink'; entry='README.md'; text='[Missing guide](docs/missing-guide.md)'},
+        @{id='PackageDocLink'; entry='README.md'; text='[Missing section](docs/usage.md#missing-section)'},
+        @{id='PackageDocVersion'; entry='docs/CHANGELOG.md'; text='## 0.0.0'},
+        @{id='PackageDocVersion'; entry='docs/download-security.md'; text='# Security v0.0.0'}
+    )) {
+        $fixture = Join-Path $testRoot 'artifacts\changed-doc.zip'
+        Copy-Item -LiteralPath $zipPath -Destination $fixture -Force
+        $archive = [IO.Compression.ZipFile]::Open($fixture,[IO.Compression.ZipArchiveMode]::Update)
+        try {
+            $entry = @($archive.Entries | Where-Object { $_.FullName.Replace('\','/') -eq $case.entry })[0]
+            $reader = [IO.StreamReader]::new($entry.Open())
+            try { $original = $reader.ReadToEnd() } finally { $reader.Dispose() }
+            $entry.Delete()
+            $writer = [IO.StreamWriter]::new($archive.CreateEntry($case.entry).Open())
+            try { $writer.WriteLine($case.text); $writer.Write($original) } finally { $writer.Dispose() }
+        } finally { $archive.Dispose() }
+        Reject ('invalid offline document ' + $case.entry + ' ' + $case.text) { & $verify -PackagePath $fixture } $case.id
+    }
     $firstBinaries = @($binaryPaths | ForEach-Object { Hash $_ })
     Package
     Check '[REPEAT] repeat package preserves ZIP bytes' ((Hash $zipPath) -eq $firstZip)
@@ -65,7 +86,6 @@ try {
     [IO.File]::WriteAllText($marker, 'namespace WhatThePort { internal static class PackageMarker { public const string Value = "fixture"; } }')
     Package
     Check 'source update rebuilds Core DLL' ((Hash $binaryPaths[1]) -ne $firstBinaries[1])
-    $verify = Join-Path $testRoot 'scripts\verify-package.ps1'
     Reject 'wrong expected checksum is rejected' { & $verify -PackagePath $zipPath -ExpectedHash ('0' * 64) }
     Reject '[SIGN] unsigned package fails signature requirement' { & $verify -PackagePath $zipPath -RequireSignature }
     $publicZip = Join-Path $testRoot 'docs\downloads\WhatThePort-Windows-x64.zip'
@@ -160,7 +180,6 @@ try {
     Reject 'standalone wrong checksum is rejected' { & $singleVerify -ExecutablePath $singleExecutable -ExpectedHash ('0' * 64) }
     Reject 'unsigned standalone fails signature requirement' { & $singleVerify -ExecutablePath $singleExecutable -RequireSignature }
     Reject 'separate Core DLL app cannot be published as standalone' { & $singleVerify -ExecutablePath $binaryPaths[0] }
-    Add-Type -AssemblyName System.IO.Compression.FileSystem
     foreach ($entryName in @('../escape.txt','hidden/run.cmd','WHATTHEPORT.EXE')) {
         $invalidZip = Join-Path $testRoot 'artifacts\invalid.zip'
         Copy-Item -LiteralPath $zipPath -Destination $invalidZip -Force

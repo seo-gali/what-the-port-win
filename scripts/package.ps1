@@ -25,18 +25,10 @@ if ($reuseBuild) {
         if (-not $saved -or -not (Test-Path -LiteralPath $file) -or (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant() -ne $saved.sha256) { $reuseBuild = $false; break }
     }
 }
-if ($reuseBuild) { Write-Output 'App inputs unchanged; reusing existing binaries.' }
-else { & (Join-Path $PSScriptRoot 'build.ps1') }
-# Refresh documentation without recompiling or replacing signed app binaries.
-Copy-Item -LiteralPath (Join-Path $projectRoot 'LICENSE') -Destination $outputRoot -Force
-Copy-Item -LiteralPath (Join-Path $projectRoot 'assets\portable-README.md') -Destination (Join-Path $outputRoot 'README.md') -Force
-$packageDocs = [IO.Path]::GetFullPath((Join-Path $outputRoot 'docs'))
-if ($packageDocs -ne [IO.Path]::GetFullPath((Join-Path $projectRoot 'dist\docs'))) { throw 'Unexpected package documentation path.' }
-if (Test-Path -LiteralPath $packageDocs) { Remove-Item -LiteralPath $packageDocs -Recurse -Force }
-New-Item -ItemType Directory -Path $packageDocs -Force | Out-Null
-Copy-Item -Path (Join-Path $projectRoot 'docs\*.md') -Destination $packageDocs -Force
-Copy-Item -LiteralPath (Join-Path $projectRoot 'CHANGELOG.md') -Destination $packageDocs -Force
-Copy-Item -LiteralPath (Join-Path $projectRoot 'docs\images') -Destination $packageDocs -Recurse -Force
+if ($reuseBuild) {
+    Write-Output 'App inputs unchanged; reusing existing binaries.'
+    & (Join-Path $PSScriptRoot 'copy-portable-docs.ps1')
+} else { & (Join-Path $PSScriptRoot 'build.ps1') }
 # Always refresh fonts from the trusted source, including on a cached build.
 New-Item -ItemType Directory -Path (Join-Path $outputRoot 'fonts') -Force | Out-Null
 foreach ($font in Get-ChildItem -LiteralPath (Join-Path $projectRoot 'assets\fonts') -File) {

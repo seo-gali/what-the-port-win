@@ -29,16 +29,7 @@ if (Test-Path -LiteralPath (Join-Path $projectRoot 'src\Cli\Program.cs')) {
     if ($LASTEXITCODE -ne 0) { throw 'CLI compilation failed.' }
 }
 Copy-Item -LiteralPath (Join-Path $projectRoot 'assets\fonts') -Destination $outputRoot -Recurse -Force
-Copy-Item -LiteralPath (Join-Path $projectRoot 'LICENSE') -Destination $outputRoot -Force
-Copy-Item -LiteralPath (Join-Path $projectRoot 'assets\portable-README.md') -Destination (Join-Path $outputRoot 'README.md') -Force
-# Bundle the reading material only. The website's downloads must never be nested in their own ZIP.
-$packageDocs = [IO.Path]::GetFullPath((Join-Path $outputRoot 'docs'))
-if ($packageDocs -ne [IO.Path]::GetFullPath((Join-Path $projectRoot 'dist\docs'))) { throw 'Unexpected package documentation path.' }
-if (Test-Path -LiteralPath $packageDocs) { Remove-Item -LiteralPath $packageDocs -Recurse -Force }
-New-Item -ItemType Directory -Path $packageDocs -Force | Out-Null
-Copy-Item -Path (Join-Path $projectRoot 'docs\*.md') -Destination $packageDocs -Force
-Copy-Item -LiteralPath (Join-Path $projectRoot 'CHANGELOG.md') -Destination $packageDocs -Force
-Copy-Item -LiteralPath (Join-Path $projectRoot 'docs\images') -Destination $packageDocs -Recurse -Force
+& (Join-Path $PSScriptRoot 'copy-portable-docs.ps1')
 if ($Tests) {
     & $compiler /nologo /target:exe /platform:x64 /optimize+ /warnaserror+ "/out:$outputRoot\wtp-tests.exe" "/r:$outputRoot\WhatThePort.Core.dll" (Join-Path $projectRoot 'tests\CoreTests.cs')
     if ($LASTEXITCODE -ne 0) { throw 'Test compilation failed.' }

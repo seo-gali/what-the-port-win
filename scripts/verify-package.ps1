@@ -26,6 +26,7 @@ $runtimeNames = @('WhatThePort.exe', 'WhatThePort.Core.dll', 'wtp.exe')
 $runtime = @()
 $entryNames = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
 $entries = @()
+$documents = @{}
 $totalBytes = 0L
 $zip = [IO.Compression.ZipFile]::OpenRead($PackagePath)
 try {
@@ -46,6 +47,10 @@ try {
             if(-not $pin -or $pin.sha256 -ne $entryHash -or $pin.bytes -ne $entry.Length){throw ('Package resource integrity check failed: '+$name)}
         }
         $entries += [ordered]@{name=$name; bytes=$entry.Length; sha256=$entryHash}
+        if ($name.EndsWith('.md', [StringComparison]::OrdinalIgnoreCase)) {
+            $reader = [IO.StreamReader]::new($entry.Open())
+            try { $documents[$name] = $reader.ReadToEnd() } finally { $reader.Dispose() }
+        }
         if ($runtimeNames -contains $name) {
             $target = Join-Path $inspectionRoot $name
             $inputStream = $entry.Open()
@@ -63,6 +68,40 @@ try {
         if (-not $entryNames.Contains($required)) { throw ('Missing package file: ' + $required) }
     }
     foreach($name in $pinned.Keys){if(-not $entryNames.Contains($name)){throw ('Missing pinned package resource: '+$name)}}
+    foreach ($doc in 'docs/usage.md','docs/download-security.md','docs/CHANGELOG.md') {
+        if ([string]::IsNullOrWhiteSpace($documents[$doc])) { throw "Missing package document: $doc" }
+    }
+    $version = $runtime[0].version
+    $latest = [regex]::Match($documents['docs/CHANGELOG.md'], '(?m)^##\s+v?(\d+(?:\.\d+){2,3})\b').Groups[1].Value
+    $security = $documents['docs/download-security.md']
+    $titleVersion = [regex]::Match($security, '(?m)^# [^\r\n]*?\bv(\d+(?:\.\d+){2,3})\b').Groups[1].Value
+    $reportUrl = "https://seo-gali.github.io/what-the-port-win/downloads/VIRUSTOTAL-$version.json"
+    if (!$version -or $latest -ne $version -or $titleVersion -ne $version -or
+        !$security.Contains("]($reportUrl)") -or @($runtime | Where-Object version -ne $version).Count) {
+        Write-Error -ErrorId PackageDocVersion -Message "Offline documentation does not match runtime version $version."
+    }
+    foreach ($doc in $documents.Keys) {
+        $base = [Uri]::new("https://package.invalid/root/$doc")
+        foreach ($link in [regex]::Matches($documents[$doc], '\]\(\s*<?([^)\s>]+)')) {
+            $href = $link.Groups[1].Value
+            if ($href -match '^https?://') { continue }
+            $uri = [Uri]::new($base, $href)
+            $path = [Uri]::UnescapeDataString($uri.AbsolutePath)
+            if ($uri.Host -ne $base.Host -or !$path.StartsWith('/root/') -or !$entryNames.Contains($path.Substring(6))) {
+                Write-Error -ErrorId PackageDocLink -Message "Broken offline link in $doc -> $href"
+            }
+            $target = $path.Substring(6)
+            if ($uri.Fragment -and $documents.ContainsKey($target)) {
+                $anchor = [Uri]::UnescapeDataString($uri.Fragment.Substring(1))
+                $headings = foreach ($heading in [regex]::Matches($documents[$target], '(?m)^#{1,6} +(.+)$')) {
+                    $heading.Groups[1].Value.Trim().ToLowerInvariant() -replace '[^\p{L}\p{M}\p{N}_ -]', '' -replace ' ', '-'
+                }
+                if ($headings -cnotcontains $anchor) {
+                    Write-Error -ErrorId PackageDocLink -Message "Missing offline heading in $doc -> $href"
+                }
+            }
+        }
+    }
     $allSigned = @($runtime | Where-Object { $_.signature -ne 'Valid' -or -not $_.timestamped }).Count -eq 0
     $report = [ordered]@{
         checkedAtUtc=[DateTime]::UtcNow.ToString('o')

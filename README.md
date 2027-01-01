@@ -49,9 +49,7 @@ Windows 트레이에서 개발 서버의 포트·메모리·CPU를 확인하고,
 
 **v1.1.14** · [파일별 검사 상태](docs/downloads/ANTIVIRUS-INFO.json) · [SHA-256 목록](docs/downloads/SHA256SUMS.txt) · [기능 테스트 기록](docs/downloads/FUNCTIONAL-TESTS-1.1.14.json).
 
-이전 v1.1.5 EXE는 2026-11-05 검사에서 **5/71** 탐지됐으며 오탐 여부는 미확정입니다. [당시 VirusTotal 보고서](https://www.virustotal.com/gui/file/323400c20142bf8dbf49aa5f99be4c604b79ee557abed35ea26a0b714961ce99/detection).
-
-1.1.5 ZIP과 내부 실행 파일에서도 탐지를 확인했습니다. 당시 동일 소스로 새로 빌드한 EXE는 빌드 시각·자동 생성 ID를 제외하면 배포본과 일치했습니다. [배포판 비교 결과와 한계](docs/download-security.md#2026-11-05--새-빌드와-zip판-비교) · [기능 테스트 기록](docs/downloads/FUNCTIONAL-TESTS-1.1.5.json).
+이전 버전의 검사 결과와 재빌드 비교는 [보안 이력](docs/download-security.md)에서 확인할 수 있습니다.
 
 업데이트할 때는 트레이 메뉴의 **앱 종료**로 기존 앱을 닫고 새 EXE를 실행합니다. 터미널 조회가 필요하면 [CLI 포함 ZIP](https://seo-gali.github.io/what-the-port-win/downloads/WhatThePort-Windows-x64.zip)을 폴더째 풀어 사용하세요. [자세한 사용법 →](https://seo-gali.github.io/what-the-port-win/guide.html)
 

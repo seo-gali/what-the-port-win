@@ -41,6 +41,11 @@ Ctrl+Alt+P는 창이 열려 있으면 숨기고, 다시 누르면 보여 줍니�
 
 위 조회 명령은 PowerShell·명령 프롬프트(CMD) 모두에서 사용할 수 있습니다. 서버 목록을 보는 데 `wtp link` 등록은 필요하지 않습니다.
 
-`link`는 세션·미리보기 연결을 저장하는 선택 기능입니다. `--folder`에는 이 앱을 압축 해제한 폴더가 아닌 **실제 개발 프로젝트 폴더**를 입력합니다. 서버 상세의 **폴더**에서 경로를 확인하세요. `C:\dev\my-app`, 포트 `3000`, `YOUR_SESSION_ID`는 예시이며 본인의 값으로 바꿔야 합니다. 세션 ID를 모르면 생략하세요. **Choose an existing absolute project folder.** 오류는 입력한 폴더가 없다는 뜻입니다. 앱의 **서버 상세 → 프로젝트 연결**에서도 등록할 수 있습니다.
+`link`는 세션·미리보기 연결을 저장하는 선택 기능입니다. `--folder`에는 **서버 상세 → 폴더**에 표시된 실제 개발 프로젝트 경로를 입력하세요. `C:\dev\my-app`, 포트 `3000`, `YOUR_SESSION_ID`는 예시입니다. 세션 ID를 모르면 생략하세요. 앱의 **서버 상세 → 프로젝트 연결**에서도 등록할 수 있습니다.
+
+- `Choose an existing absolute project folder.`가 나오면 드라이브 문자부터 시작하는 전체 경로를 확인하세요.
+- `Choose an existing local project folder without links.`가 나오면 폴더가 실제로 존재하고 네트워크 공유, 정션, 심볼릭 링크를 거치지 않는지 확인하세요.
+
+미리보기에는 인증 정보가 없는 `https://my-app.vercel.app` 형식의 주소를 사용하세요. [연결 등록 및 삭제](docs/usage.md#cli-링크-등록)에서 Windows PowerShell 5.1과 CMD의 빈 인수 표기 차이를 확인할 수 있습니다.
 
 상세 안내: [사용 가이드](docs/usage.md).
