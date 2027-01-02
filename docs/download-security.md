@@ -2,7 +2,13 @@
 
 현재 기본 다운로드는 단일 GUI EXE이며 터미널용 ZIP도 선택할 수 있다. 두 다운로드 모두 HTTPS로 제공하지만 Authenticode 서명은 없다. 단일 EXE는 압축 해제 없는 실행 편의를 위한 것으로, 확장자 변경만으로 Chrome 경고가 사라진다는 뜻은 아니다. SHA-256·ZIP 구성 검사와 악성코드 검사, Chrome 평판은 서로 다른 결과다. 무결성 검사를 통과했다고 안전 판정 또는 경고 해제를 주장하지 않는다.
 
-## v1.1.14 · 현재 다운로드 검사 상태
+## v1.1.15 · 현재 다운로드 검사 상태
+
+[1.1.15 파일별 기록](downloads/VIRUSTOTAL-1.1.15.json)에서 단일 EXE, CLI ZIP과 내부 파일 3개의 SHA-256, 검사 시각, 탐지 업체를 확인할 수 있다. [기능 테스트 기록](downloads/FUNCTIONAL-TESTS-1.1.15.json)에는 두 GUI와 ZIP 내부 CLI의 실행 결과가 있다.
+
+2027-01-02 VirusTotal 조회에서 Microsoft는 [단일 EXE](https://www.virustotal.com/gui/file/db8923a632dcc3865bde2eea47a22cfe74f768170ab82b0a1e4036e54fc89188/detection)와 [ZIP 내부 wtp.exe](https://www.virustotal.com/gui/file/f0f5ed04dcf688f7a153b41b78b5220f24a9e5dcc61c144537c6b8e292dd8ed9/detection)를 `Trojan:Win32/Wacatac.B!ml`로 분류했다. 오탐 여부는 확인되지 않았다. 로컬 IObit 검사에서는 38개 객체에서 위협이 보고되지 않았다.
+
+## v1.1.14 · 이전 다운로드 검사 상태
 
 단일 EXE와 CLI ZIP의 SHA-256 및 검사 상태는 [1.1.14 파일별 기록](downloads/VIRUSTOTAL-1.1.14.json)에서 확인할 수 있다. [기능 테스트 기록](downloads/FUNCTIONAL-TESTS-1.1.14.json)은 빌드와 검사 범위를 담고 있다.
 

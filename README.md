@@ -47,7 +47,7 @@ Windows 트레이에서 개발 서버의 포트·메모리·CPU를 확인하고,
 
 현재는 **코드 서명이 없는 시험 빌드**입니다. 다운로드 경고와 검사 결과는 [보안 안내](docs/download-security.md)에 기록되어 있습니다. 서버 종료는 즉시 적용되며 저장되지 않은 작업은 유실될 수 있습니다.
 
-**v1.1.14** · [파일별 검사 상태](docs/downloads/ANTIVIRUS-INFO.json) · [SHA-256 목록](docs/downloads/SHA256SUMS.txt) · [기능 테스트 기록](docs/downloads/FUNCTIONAL-TESTS-1.1.14.json).
+**v1.1.15** · [파일별 검사 상태](docs/downloads/ANTIVIRUS-INFO.json) · [SHA-256 목록](docs/downloads/SHA256SUMS.txt) · [기능 테스트 기록](docs/downloads/FUNCTIONAL-TESTS-1.1.15.json).
 
 이전 버전의 검사 결과와 재빌드 비교는 [보안 이력](docs/download-security.md)에서 확인할 수 있습니다.
 
